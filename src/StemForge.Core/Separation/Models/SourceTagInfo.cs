@@ -31,4 +31,7 @@ public sealed record SourceTagInfo
 
     /// <summary>yt-dlp format-id of the exact format that was downloaded, e.g. "251".</summary>
     public string? SourceFormatId { get; init; }
+
+    /// <summary>The upload's own title, when the name and TITLE tag use YouTube Music's English form.</summary>
+    public string? SourceOriginalTitle { get; init; }
 }

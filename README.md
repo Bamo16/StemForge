@@ -106,6 +106,7 @@ Both commands take multiple inputs and process them as a batch, continuing past 
 | `--extract-drums` | separate | Extract a drums stem. Runs alongside any presets given, or on its own when none are |
 | `--source-url <value>` | separate | For a local-file input: the `source:` written on every stem, in place of whatever the file's own provenance says. Rejected with a URL input |
 | `--cookies-from-browser <name>` | both | Browser to read YouTube cookies from (premium formats) |
+| `--metadata-language <en\|original>` | both | `en` names a YouTube track by YouTube Music's English title where it has one; `original` keeps the upload's own title. Overrides the saved setting for this call (off by default). Nothing is translated, and a failed lookup keeps the original name |
 | `--list-formats` | download | Show the source formats on offer and exit without downloading |
 | `--format-id <id>` | download | Fetch a specific source format instead of the automatic pick |
 | `--ensure` | tools | Fetch any bundled tool (ffmpeg with ffprobe, yt-dlp, deno) that is missing and not overridden, then report |

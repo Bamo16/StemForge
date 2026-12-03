@@ -26,7 +26,7 @@ public static class CoreServiceExtensions
         services.AddHttpClient("thumbnail");
         services.AddSingleton<IThumbnailFetcher, ThumbnailFetcher>();
         services.AddHttpClient(
-            ArtTrackFinder.HttpClientName,
+            InnerTubeMusic.HttpClientName,
             client =>
             {
                 client.BaseAddress = new("https://music.youtube.com/");
@@ -37,6 +37,7 @@ public static class CoreServiceExtensions
             }
         );
         services.AddSingleton<IArtTrackFinder, ArtTrackFinder>();
+        services.AddSingleton<IEnglishTitleLookup, EnglishTitleLookup>();
         services.AddHttpClient("bundled").WithTimeout(TimeSpan.FromMinutes(15));
         services.AddSingleton<IFileDownloader, FileDownloader>();
         services.AddHttpClient("pypi");

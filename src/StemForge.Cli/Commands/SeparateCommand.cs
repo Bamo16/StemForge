@@ -39,6 +39,10 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
         [CommandOption("--cookies-from-browser")]
         public string? CookiesFromBrowser { get; set; }
 
+        /// <summary>"en" or "original"; forces the English-name setting for this call.</summary>
+        [CommandOption("--metadata-language")]
+        public string? MetadataLanguage { get; set; }
+
         [CommandOption("--keep-source")]
         public bool KeepSource { get; set; }
 
@@ -78,6 +82,12 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
         // Apply cookies override before any pipeline work.
         if (!string.IsNullOrWhiteSpace(settings.CookiesFromBrowser))
             appSettings.YtdlpCookiesFromBrowser = settings.CookiesFromBrowser;
+
+        if (!TryApplyMetadataLanguage(settings.MetadataLanguage, appSettings))
+        {
+            Console.Error.WriteLine($"Error: {MetadataLanguageError}");
+            return 1;
+        }
 
         if (!HasWorkToDo(settings.PresetIds, settings.Model, settings.ExtractDrums))
         {
@@ -527,6 +537,27 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
         }
 
         return PresetValidationOutcome.Ok(presets);
+    }
+
+    internal const string MetadataLanguageError =
+        "--metadata-language takes 'en' (YouTube Music's English name) or 'original'.";
+
+    /// <summary>
+    /// Applies <c>--metadata-language</c> to the in-memory settings, never saved: <c>en</c> or
+    /// <c>original</c> forces English names on or off; absent keeps the saved setting.
+    /// </summary>
+    internal static bool TryApplyMetadataLanguage(string? code, AppSettings appSettings)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return true;
+
+        var language = code.ToLowerInvariant();
+        if (language is not ("en" or "original"))
+            return false;
+
+        appSettings.PreferEnglishNames = language == "en";
+
+        return true;
     }
 
     /// <summary>

@@ -41,6 +41,10 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
         [CommandOption("--cookies-from-browser")]
         public string? CookiesFromBrowser { get; set; }
 
+        /// <summary>"en" or "original"; forces the English-name setting for this call.</summary>
+        [CommandOption("--metadata-language")]
+        public string? MetadataLanguage { get; set; }
+
         [CommandOption("--verbose")]
         public bool Verbose { get; set; }
 
@@ -168,6 +172,12 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
         // Apply cookies override before any pipeline work.
         if (!string.IsNullOrWhiteSpace(settings.CookiesFromBrowser))
             appSettings.YtdlpCookiesFromBrowser = settings.CookiesFromBrowser;
+
+        if (!SeparateCommand.TryApplyMetadataLanguage(settings.MetadataLanguage, appSettings))
+        {
+            Console.Error.WriteLine($"Error: {SeparateCommand.MetadataLanguageError}");
+            return 1;
+        }
 
         // Require at least one URL.
         if (settings.Urls is not { Length: > 0 })

@@ -414,6 +414,121 @@ public sealed class YouTubeAudioServiceTests
         Assert.DoesNotContain("--cookies-from-browser", runner.Calls[1]);
     }
 
+    // ── English names from YouTube Music (#86) ──────────────────────────────
+
+    private const string JapaneseTrackJson = """
+        {
+          "id": "D0WR8r4gjmE",
+          "extractor": "youtube",
+          "title": "タイニーリトル・アジアンタム",
+          "artist": "ShibayanRecords",
+          "url": "https://media.example.com/fallback",
+          "format_id": "251",
+          "formats": [
+            { "format_id": "251", "acodec": "opus", "vcodec": "none", "abr": 160.0,
+              "asr": 48000, "url": "https://media.example.com/251" }
+          ]
+        }
+        """;
+
+    private static async Task<YtDlpMetadata> ResolveJapaneseTrackAsync(
+        StubEnglishTitleLookup lookup,
+        bool preferEnglishNames,
+        string json = JapaneseTrackJson,
+        IProgress<string>? log = null
+    )
+    {
+        var fake = new FakeProcessRunner();
+        fake.Setup("yt-dlp", json);
+
+        return await BuildService(fake, lookup)
+            .ResolveAsync(
+                "https://youtu.be/D0WR8r4gjmE",
+                new AppSettings { PreferEnglishNames = preferEnglishNames },
+                log,
+                TestContext.Current.CancellationToken
+            );
+    }
+
+    [Fact]
+    public async Task With_English_names_preferred_the_English_title_names_the_file_and_the_original_is_kept()
+    {
+        var lookup = new StubEnglishTitleLookup(
+            new EnglishTitleOutcome.Found("Tiny Little Adiantum")
+        );
+
+        var meta = await ResolveJapaneseTrackAsync(lookup, preferEnglishNames: true);
+
+        Assert.Equal(["D0WR8r4gjmE"], lookup.VideoIds);
+        Assert.Equal("Tiny Little Adiantum", meta.Title);
+        Assert.Equal("タイニーリトル・アジアンタム", meta.OriginalTitle);
+        Assert.Equal("ShibayanRecords - Tiny Little Adiantum", meta.BaseName);
+    }
+
+    [Fact]
+    public async Task With_English_names_off_no_lookup_is_made_and_the_name_is_unchanged()
+    {
+        var lookup = new StubEnglishTitleLookup(
+            new EnglishTitleOutcome.Found("Tiny Little Adiantum")
+        );
+
+        var meta = await ResolveJapaneseTrackAsync(lookup, preferEnglishNames: false);
+
+        Assert.Empty(lookup.VideoIds);
+        Assert.Equal("ShibayanRecords - タイニーリトル・アジアンタム", meta.BaseName);
+        Assert.Null(meta.OriginalTitle);
+    }
+
+    [Fact]
+    public async Task A_track_with_only_one_form_keeps_it_and_records_no_original()
+    {
+        var lookup = new StubEnglishTitleLookup(
+            new EnglishTitleOutcome.Found("タイニーリトル・アジアンタム")
+        );
+
+        var meta = await ResolveJapaneseTrackAsync(lookup, preferEnglishNames: true);
+
+        Assert.Equal("タイニーリトル・アジアンタム", meta.Title);
+        Assert.Null(meta.OriginalTitle);
+    }
+
+    [Fact]
+    public async Task A_failed_lookup_keeps_the_original_name_and_says_so_in_the_log()
+    {
+        var lookup = new StubEnglishTitleLookup(new EnglishTitleOutcome.Failed("timed out"));
+        var lines = new List<string>();
+
+        var meta = await ResolveJapaneseTrackAsync(
+            lookup,
+            preferEnglishNames: true,
+            log: new SyncProgress(lines.Add)
+        );
+
+        Assert.Equal("ShibayanRecords - タイニーリトル・アジアンタム", meta.BaseName);
+        Assert.Null(meta.OriginalTitle);
+        Assert.Contains(lines, line => line.Contains("timed out", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_source_that_is_not_YouTube_is_never_looked_up()
+    {
+        var lookup = new StubEnglishTitleLookup(new EnglishTitleOutcome.Found("Other"));
+
+        var meta = await ResolveJapaneseTrackAsync(
+            lookup,
+            preferEnglishNames: true,
+            json: JapaneseTrackJson.Replace("\"youtube\"", "\"soundcloud\"")
+        );
+
+        Assert.Empty(lookup.VideoIds);
+        Assert.Equal("タイニーリトル・アジアンタム", meta.Title);
+    }
+
+    private sealed class SyncProgress(Action<string> report) : IProgress<string>
+    {
+        public void Report(string value) => report(value);
+    }
+
     // yt-dlp fails with a cookie error whenever cookies are passed, and succeeds without them.
     private sealed class CookieFailingRunner(string json) : IProcessRunner
     {
@@ -564,7 +679,10 @@ public sealed class YouTubeAudioServiceTests
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
-    private static YouTubeAudioService BuildService(FakeProcessRunner fake)
+    private static YouTubeAudioService BuildService(
+        FakeProcessRunner fake,
+        IEnglishTitleLookup? englishTitles = null
+    )
     {
         var settings = new AppSettings();
         // Pin yt-dlp's resolved path to the bare CLI name so tests are independent of whether
@@ -575,7 +693,8 @@ public sealed class YouTubeAudioServiceTests
         return new YouTubeAudioService(
             fake,
             paths,
-            new YtdlpUpdater(fake, paths, TimeProvider.System)
+            new YtdlpUpdater(fake, paths, TimeProvider.System),
+            englishTitles
         );
     }
 

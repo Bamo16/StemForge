@@ -66,6 +66,50 @@ public sealed class AudioTaggerTests : IDisposable
     }
 
     [Fact]
+    public void A_title_taken_from_YouTube_Music_in_English_keeps_the_uploads_own_title_in_the_provenance()
+    {
+        var meta = new YtDlpMetadata(
+            SourceUrl: "https://www.youtube.com/watch?v=D0WR8r4gjmE",
+            Title: "Tiny Little Adiantum",
+            Artists: ["ShibayanRecords"],
+            Uploader: null,
+            SourceCodec: "opus",
+            SourceBitrateKbps: 160,
+            DurationSeconds: 243,
+            FormatId: "251",
+            MediaUrl: "https://media.example.com/audio",
+            OriginalTitle: "タイニーリトル・アジアンタム"
+        );
+
+        var info = AudioTagger.FromYtDlpMetadata(meta, thumbPath: null);
+        var provenance = AudioTagger.BuildProvenance(info, null, "0.6.0");
+
+        Assert.Equal("ShibayanRecords - Tiny Little Adiantum", info.Title);
+        Assert.Equal("ShibayanRecords", info.Artist);
+        Assert.EndsWith(" | original-title: タイニーリトル・アジアンタム", provenance);
+    }
+
+    [Fact]
+    public void A_files_original_title_survives_being_read_back_even_with_a_separator_in_it()
+    {
+        var path = CreateFlacFile();
+        AudioTagger.ApplyToFile(
+            path,
+            UrlSource() with
+            {
+                SourceOriginalTitle = "前 | 後",
+            },
+            null,
+            "0.6.0"
+        );
+
+        var recovered = AudioTagger.ReadFromFile(path);
+
+        Assert.Equal("前 | 後", recovered?.SourceOriginalTitle);
+        Assert.Equal("251", recovered?.SourceFormatId);
+    }
+
+    [Fact]
     public void BuildProvenance_DescriptorIsLabeledPresetNotModel()
     {
         // #24: the descriptor field is now per-output preset info, labeled "preset:" not "model:".

@@ -422,6 +422,35 @@ public sealed class DownloadCommandTests : IDisposable
         Assert.Contains("ogg", outcome.ErrorMessage);
     }
 
+    // ── --metadata-language: forces the English-name setting either way for one call ──
+
+    [Theory]
+    [InlineData("en", false, true)]
+    [InlineData("EN", false, true)]
+    [InlineData("original", true, false)]
+    [InlineData(null, true, true)]
+    [InlineData(null, false, false)]
+    public void Metadata_language_overrides_the_saved_setting_in_either_direction(
+        string? code,
+        bool saved,
+        bool expected
+    )
+    {
+        var settings = new AppSettings { PreferEnglishNames = saved };
+
+        Assert.True(SeparateCommand.TryApplyMetadataLanguage(code, settings));
+        Assert.Equal(expected, settings.PreferEnglishNames);
+    }
+
+    [Fact]
+    public void An_unknown_metadata_language_is_refused_and_leaves_the_setting_alone()
+    {
+        var settings = new AppSettings { PreferEnglishNames = true };
+
+        Assert.False(SeparateCommand.TryApplyMetadataLanguage("fr", settings));
+        Assert.True(settings.PreferEnglishNames);
+    }
+
     // ── URL detection: only URLs are downloadable ─────────────────────────────
 
     [Theory]

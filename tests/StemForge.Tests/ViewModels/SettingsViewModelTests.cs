@@ -34,6 +34,7 @@ public sealed class SettingsViewModelTests : IDisposable
             GpuVariant = GpuVariant.Cuda,
             DrumExtractionModel = "my.ckpt",
             DrumStemLocation = DrumStemLocation.CacheOnly,
+            PreferEnglishNames = true,
         };
         using var host = new ViewModelHost(settings);
 
@@ -46,6 +47,7 @@ public sealed class SettingsViewModelTests : IDisposable
         Assert.Equal(GpuVariant.Cuda, vm.GpuVariant);
         Assert.Equal("my.ckpt", vm.DrumExtractionModel);
         Assert.False(vm.DrumStemsWithOutputs);
+        Assert.True(vm.PreferEnglishNames);
     }
 
     [Fact]

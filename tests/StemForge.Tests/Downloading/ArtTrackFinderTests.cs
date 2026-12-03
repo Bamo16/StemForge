@@ -108,7 +108,7 @@ public sealed class ArtTrackFinderTests
     private sealed class Factory(RoutingHandler handler) : IHttpClientFactory
     {
         public HttpClient CreateClient(string name) =>
-            name == ArtTrackFinder.HttpClientName
+            name == InnerTubeMusic.HttpClientName
                 ? new HttpClient(handler) { BaseAddress = new Uri("https://music.youtube.com/") }
                 : throw new InvalidOperationException($"Unexpected client {name}");
     }

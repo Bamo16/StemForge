@@ -387,6 +387,21 @@
                     </Border>
                 </StackPanel>
 
+                <!-- ── Names ── -->
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="settingSection" Text="Names" />
+                    <Border Classes="card">
+                        <StackPanel Spacing="6">
+                            <CheckBox IsChecked="{Binding PreferEnglishNames, Mode=TwoWay}"
+                                      Content="Use YouTube Music's English name where it has one"
+                                      FontSize="12" />
+                            <TextBlock FontSize="11" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextPlaceholderBrush}"
+                                       Text="Some YouTube tracks have a second, English title in YouTube Music. When this is on, that title names the file and its TITLE tag, and the upload's own title is kept in the file's comment. Nothing is ever translated: a track with one title keeps it." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
                 <!-- ── Defaults ── -->
                 <StackPanel Spacing="12">
                     <TextBlock Classes="settingSection" Text="Default directories" />

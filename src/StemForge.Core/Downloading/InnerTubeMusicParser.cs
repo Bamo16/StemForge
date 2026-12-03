@@ -2,9 +2,17 @@ using System.Text.Json.Nodes;
 
 namespace StemForge.Core.Downloading;
 
-/// <summary>Reads the two YouTube Music InnerTube responses the Art Track lookup needs.</summary>
+/// <summary>Reads the YouTube Music InnerTube responses the Art Track and English-name lookups need.</summary>
 internal static class InnerTubeMusicParser
 {
+    /// <summary>The title of a <c>player</c> response, or null when it is about another video or has none.</summary>
+    public static string? ParsePlayerTitle(JsonNode? response, string videoId) =>
+        response?["videoDetails"] is { } details
+        && details["videoId"]?.GetValue<string>() == videoId
+        && details["title"]?.GetValue<string>() is { Length: > 0 } title
+            ? title
+            : null;
+
     /// <summary>The first queue item of a <c>next</c> response: the video that was asked about.</summary>
     public static MusicEntry? ParseWatchedVideo(JsonNode? response) =>
         FindAll(response, "playlistPanelVideoRenderer").FirstOrDefault() is { } item

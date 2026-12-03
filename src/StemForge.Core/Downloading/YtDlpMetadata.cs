@@ -22,7 +22,9 @@ public sealed record YtDlpMetadata(
     int? ReleaseYear = null,
     string? Album = null,
     string? AlbumArtist = null,
-    int? TrackNumber = null
+    int? TrackNumber = null,
+    // The upload's own title when Title is YouTube Music's English form, kept for the provenance.
+    string? OriginalTitle = null
 )
 {
     /// <summary>

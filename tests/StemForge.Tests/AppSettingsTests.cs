@@ -18,6 +18,10 @@ public sealed class AppSettingsTests
     }
 
     [Fact]
+    public void English_names_are_off_until_turned_on() =>
+        Assert.False(new AppSettings().PreferEnglishNames);
+
+    [Fact]
     public void Defaults_PathsAreNull()
     {
         var s = new AppSettings();
@@ -72,6 +76,7 @@ public sealed class AppSettingsTests
                 YtdlpPath = @"C:\Tools\yt-dlp.exe",
                 FfmpegPath = @"C:\Tools\ffmpeg.exe",
                 FirstRunComplete = true,
+                PreferEnglishNames = true,
             };
 
             await File.WriteAllTextAsync(
@@ -92,6 +97,7 @@ public sealed class AppSettingsTests
             Assert.Equal(@"C:\Tools\yt-dlp.exe", loaded.YtdlpPath);
             Assert.Equal(@"C:\Tools\ffmpeg.exe", loaded.FfmpegPath);
             Assert.True(loaded.FirstRunComplete);
+            Assert.True(loaded.PreferEnglishNames);
         }
         finally
         {

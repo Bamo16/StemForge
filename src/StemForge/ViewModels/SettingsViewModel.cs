@@ -144,6 +144,9 @@ public partial class SettingsViewModel : PageViewModelBase
     [NotifyPropertyChangedFor(nameof(IsCookieBrowserLikelyUnreadable))]
     public partial string YtdlpCookiesFromBrowser { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial bool PreferEnglishNames { get; set; }
+
     /// <summary>Shows a warning that yt-dlp usually can't read this browser's cookies on Windows.</summary>
     public bool IsCookieBrowserLikelyUnreadable =>
         CookieSource.IsLikelyUnreadable(YtdlpCookiesFromBrowser, _platform);
@@ -324,6 +327,7 @@ public partial class SettingsViewModel : PageViewModelBase
         foreach (var row in SettingsToolRows)
             row.PathOverride = s.GetToolPathOverride(row.Kind) ?? string.Empty;
         YtdlpCookiesFromBrowser = s.YtdlpCookiesFromBrowser ?? string.Empty;
+        PreferEnglishNames = s.PreferEnglishNames;
         DefaultAudioFormat = s.DefaultAudioFormat;
         DrumExtractionModel = s.DrumExtractionModel;
         DrumStemsWithOutputs = s.DrumStemLocation == DrumStemLocation.WithStems;
@@ -568,6 +572,7 @@ public partial class SettingsViewModel : PageViewModelBase
         foreach (var row in SettingsToolRows)
             _settings.SetToolPathOverride(row.Kind, NullIfBlank(row.PathOverride));
         _settings.YtdlpCookiesFromBrowser = NullIfBlank(YtdlpCookiesFromBrowser);
+        _settings.PreferEnglishNames = PreferEnglishNames;
         _settings.DefaultAudioFormat = DefaultAudioFormat;
         _settings.DrumExtractionModel = string.IsNullOrWhiteSpace(DrumExtractionModel)
             ? "htdemucs_ft.yaml"

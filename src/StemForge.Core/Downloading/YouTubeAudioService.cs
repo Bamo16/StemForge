@@ -7,11 +7,17 @@ namespace StemForge.Core.Downloading;
 /// Downloads a URL's audio: yt-dlp resolves the metadata and picks a format, then streams that
 /// format into ffmpeg, which encodes it to the output format at 44.1 kHz as it arrives.
 /// </summary>
-public sealed class YouTubeAudioService(IProcessRunner runner, AppPaths paths, YtdlpUpdater updater)
+public sealed class YouTubeAudioService(
+    IProcessRunner runner,
+    AppPaths paths,
+    YtdlpUpdater updater,
+    IEnglishTitleLookup? englishTitles = null
+)
 {
     private readonly IProcessRunner _runner = runner;
     private readonly AppPaths _paths = paths;
     private readonly YtdlpUpdater _updater = updater;
+    private readonly IEnglishTitleLookup? _englishTitles = englishTitles;
 
     public async Task<YtDlpMetadata> ResolveAsync(
         string url,
@@ -90,7 +96,7 @@ public sealed class YouTubeAudioService(IProcessRunner runner, AppPaths paths, Y
 
         LogAudioFormats(info.AudioOnlyFormats, selected.FormatId);
 
-        return new YtDlpMetadata(
+        var meta = new YtDlpMetadata(
             // Prefer yt-dlp's canonical page URL so the provenance tag is stable and free of
             // tracking params. Fall back to the originally requested URL if it is absent.
             SourceUrl: info.WebpageUrl ?? info.OriginalUrl ?? url,
@@ -120,6 +126,36 @@ public sealed class YouTubeAudioService(IProcessRunner runner, AppPaths paths, Y
             AlbumArtist: info.AlbumArtist,
             TrackNumber: info.TrackNumber
         );
+
+        // Here, before anything reads the name, so the reported and written names stay one (ADR 0014).
+        return settings.PreferEnglishNames ? await WithEnglishTitleAsync(meta, log, ct) : meta;
+    }
+
+    private async Task<YtDlpMetadata> WithEnglishTitleAsync(
+        YtDlpMetadata meta,
+        IProgress<string>? log,
+        CancellationToken ct
+    )
+    {
+        if (_englishTitles is null || meta is not { IsYouTube: true, Id: { Length: > 0 } id })
+            return meta;
+
+        switch (await _englishTitles.LookupAsync(id, ct))
+        {
+            case EnglishTitleOutcome.Found(var english)
+                when !string.Equals(english, meta.Title, StringComparison.Ordinal):
+                return meta with { Title = english, OriginalTitle = meta.Title };
+            case EnglishTitleOutcome.Failed(var error):
+                var message =
+                    $"Could not look up the English name on YouTube Music ({error}); "
+                    + $"keeping \"{meta.Title}\".";
+                AppLogger.Warning("ytmusic", message);
+                log?.Report($"WARNING: {message}");
+
+                return meta;
+            default:
+                return meta;
+        }
     }
 
     /// <summary>yt-dlp's cookie arguments for a browser name or a cookies.txt path, or null for none.</summary>

@@ -11,6 +11,8 @@ namespace StemForge.Core.Separation;
 /// </summary>
 public static class AudioTagger
 {
+    private const string OriginalTitleField = "original-title: ";
+
     // About four seconds in all: long enough for a reader such as a key or BPM detector to let go.
     private static readonly TimeSpan[] ShareRetryDelays =
     [
@@ -123,9 +125,8 @@ public static class AudioTagger
     {
         using var f = TFile.Create(path);
         var pic = BestPicture(f.Tag.Pictures);
-        var (sourceUrl, sourceCodec, sourceBitrateKbps, sourceFormatId) = ParseProvenance(
-            f.Tag.Comment
-        );
+        var (sourceUrl, sourceCodec, sourceBitrateKbps, sourceFormatId, sourceOriginalTitle) =
+            ParseProvenance(f.Tag.Comment);
         return new SourceTagInfo
         {
             Title = NullIfEmpty(f.Tag.Title),
@@ -138,6 +139,7 @@ public static class AudioTagger
             SourceCodec = sourceCodec,
             SourceBitrateKbps = sourceBitrateKbps,
             SourceFormatId = sourceFormatId,
+            SourceOriginalTitle = sourceOriginalTitle,
         };
     }
 
@@ -174,6 +176,7 @@ public static class AudioTagger
             SourceCodec = NullIfEmpty(meta.SourceCodec),
             SourceBitrateKbps = meta.SourceBitrateKbps is > 0 ? meta.SourceBitrateKbps : null,
             SourceFormatId = NullIfEmpty(meta.FormatId),
+            SourceOriginalTitle = NullIfEmpty(meta.OriginalTitle),
         };
     }
 
@@ -325,6 +328,10 @@ public static class AudioTagger
         if (sourceInfo is { SourceFormatId: { Length: > 0 } formatId })
             parts.Add($"format-id: {formatId}");
 
+        // Last, because a title may itself contain the separator; the reader takes the rest.
+        if (sourceInfo is { SourceOriginalTitle: { Length: > 0 } originalTitle })
+            parts.Add($"{OriginalTitleField}{originalTitle}");
+
         return string.Join(" | ", parts);
     }
 
@@ -340,14 +347,24 @@ public static class AudioTagger
         string? SourceUrl,
         string? SourceCodec,
         double? SourceBitrateKbps,
-        string? SourceFormatId
+        string? SourceFormatId,
+        string? SourceOriginalTitle
     ) ParseProvenance(string? comment)
     {
         if (
             string.IsNullOrEmpty(comment)
             || !comment.StartsWith("stemforge/", StringComparison.Ordinal)
         )
-            return (null, null, null, null);
+            return (null, null, null, null, null);
+
+        // The original title is written last and may contain " | ", so it is everything after it.
+        string? sourceOriginalTitle = null;
+        var marker = $" | {OriginalTitleField}";
+        if (comment.IndexOf(marker, StringComparison.Ordinal) is >= 0 and var at)
+        {
+            sourceOriginalTitle = NullIfEmpty(comment[(at + marker.Length)..]);
+            comment = comment[..at];
+        }
 
         string? sourceUrl = null;
         string? sourceCodec = null;
@@ -380,7 +397,7 @@ public static class AudioTagger
                 sourceFormatId = NullIfEmpty(part["format-id: ".Length..]);
         }
 
-        return (sourceUrl, sourceCodec, sourceBitrateKbps, sourceFormatId);
+        return (sourceUrl, sourceCodec, sourceBitrateKbps, sourceFormatId, sourceOriginalTitle);
     }
 
     private static IPicture? BestPicture(IPicture[]? pictures) =>

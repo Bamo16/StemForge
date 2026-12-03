@@ -22,8 +22,6 @@ public interface IArtTrackFinder
 
 public sealed class ArtTrackFinder(IHttpClientFactory factory) : IArtTrackFinder
 {
-    internal const string HttpClientName = "innertube";
-
     // The "Songs" filter of a YouTube Music search.
     private const string SongsFilter = "EgWKAQIIAWoMEA4QChADEAQQCRAF";
 
@@ -33,21 +31,9 @@ public sealed class ArtTrackFinder(IHttpClientFactory factory) : IArtTrackFinder
 
     public async Task<ArtTrackSuggestion?> FindAsync(string videoId, CancellationToken ct = default)
     {
-        var http = _factory.CreateClient(HttpClientName);
+        var http = _factory.CreateClient(InnerTubeMusic.HttpClientName);
 
-        var watch = await PostAsync(
-            http,
-            "next",
-            new JsonObject
-            {
-                ["videoId"] = videoId,
-                ["playlistId"] = "RDAMVM" + videoId,
-                ["isAudioOnly"] = true,
-                ["enablePersistentPlaylistPanel"] = true,
-                ["tunerSettingValue"] = "AUTOMIX_SETTING_NORMAL",
-            },
-            ct
-        );
+        var watch = await InnerTubeMusic.WatchAsync(http, videoId, ct);
 
         // A video that is already the song has no other half to suggest.
         if (InnerTubeMusicParser.ParseWatchedVideo(watch) is not { IsArtTrack: false } video)
@@ -55,7 +41,7 @@ public sealed class ArtTrackFinder(IHttpClientFactory factory) : IArtTrackFinder
 
         // The pause keeps the two requests polite; YouTube Music is not an API we have a deal with.
         await Task.Delay(RequestGap, ct);
-        var search = await PostAsync(
+        var search = await InnerTubeMusic.PostAsync(
             http,
             "search",
             new JsonObject
@@ -69,28 +55,5 @@ public sealed class ArtTrackFinder(IHttpClientFactory factory) : IArtTrackFinder
         return ArtTrackMatcher.TryPick(video, InnerTubeMusicParser.ParseSongs(search), out var pick)
             ? pick
             : null;
-    }
-
-    private static async Task<JsonNode?> PostAsync(
-        HttpClient http,
-        string endpoint,
-        JsonObject body,
-        CancellationToken ct
-    )
-    {
-        body["context"] = new JsonObject
-        {
-            ["client"] = new JsonObject
-            {
-                ["clientName"] = "WEB_REMIX",
-                ["clientVersion"] = "1.20251110.03.00",
-                ["hl"] = "en",
-            },
-        };
-
-        using var response = await http.PostAsJsonAsync($"youtubei/v1/{endpoint}", body, ct);
-        response.EnsureSuccessStatusCode();
-
-        return await response.Content.ReadFromJsonAsync<JsonNode>(ct);
     }
 }

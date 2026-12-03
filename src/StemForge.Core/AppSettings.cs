@@ -61,6 +61,11 @@ public sealed class AppSettings
     /// <summary>Browser name for --cookies-from-browser (e.g. "firefox", "chrome", "edge"). Null = no cookies.</summary>
     public string? YtdlpCookiesFromBrowser { get; set; }
 
+    // ── Names ─────────────────────────────────────────────────────────────────
+
+    /// <summary>Name YouTube tracks by YouTube Music's own English title where it has one (#86).</summary>
+    public bool PreferEnglishNames { get; set; }
+
     // ── Logging ───────────────────────────────────────────────────────────────
 
     /// <summary>Max entries retained in the global Logs view ring buffer.</summary>

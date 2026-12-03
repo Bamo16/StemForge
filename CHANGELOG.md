@@ -2,6 +2,12 @@
 
 All notable changes to StemForge are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **English names from YouTube Music** (#86, English names from YouTube Music): a Settings option, off by default, and `--metadata-language en|original` on `download` and `separate` to force it either way for one call. Where YouTube Music has its own English title for a YouTube track, that title names the file and its TITLE tag, and the upload's own title is kept in the provenance as `original-title:`. Nothing is translated; a lookup that fails twice keeps the original name and logs it.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added
