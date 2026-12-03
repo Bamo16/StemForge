@@ -6,7 +6,14 @@ public sealed class JobItemViewModelTests
 {
     private static JobItemViewModel NewJob(int maxLogLines = 500) =>
         new(
-            new JobRecord(Guid.NewGuid(), @"C:\music\song.flac", null, [], "out", "models"),
+            new JobRecord(
+                Guid.NewGuid(),
+                Path.Combine("music", "song.flac"),
+                null,
+                [],
+                "out",
+                "models"
+            ),
             maxLogLines
         );
 

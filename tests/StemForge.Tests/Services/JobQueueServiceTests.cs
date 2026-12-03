@@ -6,7 +6,7 @@ namespace StemForge.Tests.Services;
 public sealed class JobQueueServiceTests
 {
     private readonly JobItemViewModel _job = new(
-        new JobRecord(Guid.NewGuid(), @"C:\music\song.flac", null, [], "out", "models")
+        new JobRecord(Guid.NewGuid(), Path.Combine("music", "song.flac"), null, [], "out", "models")
     );
     private readonly JobQueueService.RunProgressState _state = new();
 
