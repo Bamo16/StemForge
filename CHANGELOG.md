@@ -2,9 +2,12 @@
 
 All notable changes to StemForge are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-03
 
 ### Added
+
+- **Keep-set stem picker for user presets** (#68, keep-set selection for user presets): a user preset can say which stems it keeps.
+- **A details flyout for each model** in the Models view (#92, models view: a details flyout for each model).
 
 - **`separate --source-url <value>`** sets the `source:` written on every stem of a local-file input, for a caller that keeps its own identity for the file. A URL input rejects it.
 - **`download --json` says what the source is**: `extractorKey`, `id`, `isGeneric`, `uploader`, `uploadDate`, `releaseYear`, `album`, `albumArtist` and `trackNumber`, so a caller can key a track that is not on YouTube.
@@ -16,6 +19,14 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 ### Changed
 
 - **A direct link to a media file keeps its own `TITLE`** instead of being retitled with its file name.
+- **A download's name drops video packaging** such as "(Official Video)" (#104, drop "(Official Video)" and similar packaging from a download's name).
+- **Very long titles are shortened so every file name built from them fits** (a title over 195 characters is cut, marked with an ellipsis and ended with a short hash), and `separate` keeps audio-separator's own file names short.
+- **Stem-overlap guidance shows for a single model**, and passthrough is restyled (#80, stem-overlap guidance for a single model).
+- **StemForge builds on the released .NET 11 SDK** instead of RC 1 (#111, move from the .NET 11 RC 1 SDK to GA).
+
+### Fixed
+
+- **A job whose tags cannot be written now fails** instead of finishing as if the stems were tagged.
 
 ## [0.5.1] - 2026-10-15
 
@@ -183,6 +194,7 @@ Bug-fix release. No new features.
 
 Initial release.
 
+[0.6.0]: https://github.com/Bamo16/StemForge/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Bamo16/StemForge/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Bamo16/StemForge/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Bamo16/StemForge/compare/v0.3.1...v0.4.0
