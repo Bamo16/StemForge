@@ -315,7 +315,7 @@ public partial class SettingsViewModel : PageViewModelBase
             is { Found: true, Version: { } version }
             ? version
             : string.Empty;
-        AllSystemsGo = snapshot.All(t => t.Found || !t.IsRequired);
+        AllSystemsGo = snapshot.Count > 0 && snapshot.All(t => t.Found || !t.IsRequired);
         ToolsLoading = _toolState.IsLoading;
     }
 

@@ -403,4 +403,13 @@ public sealed class SettingsViewModelTests : IDisposable
         Assert.All(vm.SettingsToolRows, row => Assert.False(row.Found));
         Assert.False(vm.IsAudioSeparatorInstalled);
     }
+
+    [Fact]
+    public async Task BeforeAnyDetection_NoSystemsAreGo()
+    {
+        var vm = _host.CreateSettings();
+        await Task.Yield();
+
+        Assert.False(vm.AllSystemsGo);
+    }
 }
