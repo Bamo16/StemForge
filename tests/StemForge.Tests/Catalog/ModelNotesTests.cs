@@ -11,7 +11,7 @@ public sealed class ModelNotesTests
         var note = ModelNotes.For(filename);
 
         Assert.NotNull(note);
-        Assert.Contains('.', filename);
+        Assert.Matches(@"^[A-Za-z0-9][A-Za-z0-9_.\-]*\.(ckpt|onnx|yaml|pth)$", filename);
         Assert.False(string.IsNullOrWhiteSpace(note.Summary));
         Assert.NotEmpty(note.Links);
         Assert.All(
@@ -43,9 +43,35 @@ public sealed class ModelNotesTests
     }
 
     [Fact]
+    public void For_EveryBuiltInPresetModel_HasANote()
+    {
+        var models = PresetCatalog.BuiltIn.SelectMany(preset => preset.Models ?? []).Distinct().ToList();
+
+        Assert.NotEmpty(models);
+        Assert.All(models, filename => Assert.NotNull(ModelNotes.For(filename)));
+    }
+
+    [Fact]
+    public void For_SpecialPurposeModels_HaveANote()
+    {
+        string[] special =
+        [
+            "MDX23C-DrumSep-aufr33-jarredou.ckpt",
+            "model_bs_roformer_ep_937_sdr_10.5309.ckpt",
+            "dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt",
+            "dereverb-echo_mel_band_roformer_sdr_13.4843_v2.ckpt",
+            "bs_roformer_male_female_by_aufr33_sdr_7.2889.ckpt",
+            "mel_band_roformer_crowd_aufr33_viperx_sdr_8.7144.ckpt",
+            "mel_band_roformer_bleed_suppressor_v1.ckpt",
+        ];
+
+        Assert.All(special, filename => Assert.NotNull(ModelNotes.For(filename)));
+    }
+
+    [Fact]
     public void For_IgnoresCase_AndAnswersNullForAModelWithoutANote()
     {
         Assert.NotNull(ModelNotes.For("bs-roformer-sw.CKPT"));
-        Assert.Null(ModelNotes.For("UVR-MDX-NET-Inst_HQ_5.onnx"));
+        Assert.Null(ModelNotes.For("UVR-MDX-NET-Voc_FT.onnx"));
     }
 }

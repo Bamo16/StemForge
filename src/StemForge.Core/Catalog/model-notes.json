@@ -2,36 +2,463 @@
   "BS-Roformer-SW.ckpt": {
     "author": "jarredou",
     "summary": "The cleanest drums of any model here. Pick it when the drum stem goes into a song. A 6-stem model, about 700 MB.",
-    "links": [{ "label": "BS Roformer SW on MVSEP", "url": "https://mvsep.com/algorithms/77" }]
+    "links": [
+      {
+        "label": "BS Roformer SW on MVSEP",
+        "url": "https://mvsep.com/algorithms/77"
+      }
+    ]
   },
   "htdemucs_ft.yaml": {
     "author": "Meta AI",
     "summary": "Fine-tuned Demucs v4, the best Demucs on drums. Good enough when the drum stem is only for analysis, such as BPM detection.",
-    "links": [{ "label": "Demucs on GitHub", "url": "https://github.com/facebookresearch/demucs" }]
+    "links": [
+      {
+        "label": "Demucs on GitHub",
+        "url": "https://github.com/facebookresearch/demucs"
+      }
+    ]
   },
   "htdemucs.yaml": {
     "author": "Meta AI",
     "summary": "Demucs v4 before fine-tuning. Weaker on drums than htdemucs_ft.",
-    "links": [{ "label": "Demucs on GitHub", "url": "https://github.com/facebookresearch/demucs" }]
+    "links": [
+      {
+        "label": "Demucs on GitHub",
+        "url": "https://github.com/facebookresearch/demucs"
+      }
+    ]
   },
   "hdemucs_mmi.yaml": {
     "author": "Meta AI",
     "summary": "Hybrid Demucs v3 trained on extra data. Weaker on drums than htdemucs_ft.",
-    "links": [{ "label": "Demucs on GitHub", "url": "https://github.com/facebookresearch/demucs" }]
+    "links": [
+      {
+        "label": "Demucs on GitHub",
+        "url": "https://github.com/facebookresearch/demucs"
+      }
+    ]
   },
   "htdemucs_6s.yaml": {
     "author": "Meta AI",
     "summary": "Demucs v4 with guitar and piano stems added. The weakest drums of the Demucs models.",
-    "links": [{ "label": "Demucs on GitHub", "url": "https://github.com/facebookresearch/demucs" }]
+    "links": [
+      {
+        "label": "Demucs on GitHub",
+        "url": "https://github.com/facebookresearch/demucs"
+      }
+    ]
   },
   "kuielab_a_drums.onnx": {
     "author": "KUIELab",
     "summary": "MDX-Net drums model from the 2021 Music Demixing Challenge. Far weaker than the Demucs and Roformer models.",
-    "links": [{ "label": "MDX-Net on GitHub", "url": "https://github.com/kuielab/mdx-net" }]
+    "links": [
+      {
+        "label": "MDX-Net on GitHub",
+        "url": "https://github.com/kuielab/mdx-net"
+      }
+    ]
   },
   "kuielab_b_drums.onnx": {
     "author": "KUIELab",
     "summary": "MDX-Net drums model from the 2021 Music Demixing Challenge. Far weaker than the Demucs and Roformer models.",
-    "links": [{ "label": "MDX-Net on GitHub", "url": "https://github.com/kuielab/mdx-net" }]
+    "links": [
+      {
+        "label": "MDX-Net on GitHub",
+        "url": "https://github.com/kuielab/mdx-net"
+      }
+    ]
+  },
+  "bs_roformer_vocals_resurrection_unwa.ckpt": {
+    "author": "unwa",
+    "summary": "A BS-Roformer vocal model from unwa and the top scorer in the Balanced vocal preset. A good general-purpose choice when you want one vocal model.",
+    "links": [
+      {
+        "label": "unwa on Hugging Face",
+        "url": "https://huggingface.co/pcunwa/BS-Roformer-Resurrection"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "melband_roformer_big_beta6x.ckpt": {
+    "author": "unwa",
+    "summary": "Large MelBand Roformer vocal model, the sixth \"big\" beta from unwa. Users call it somewhat muddy and weaker on harmonies than newer models, but it is a solid partner in the Balanced and RVC ensembles.",
+    "links": [
+      {
+        "label": "unwa on Hugging Face",
+        "url": "https://huggingface.co/pcunwa/Mel-Band-Roformer-big"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "bs_roformer_vocals_revive_v2_unwa.ckpt": {
+    "author": "unwa",
+    "summary": "Fine-tune of Viperx 1297 that unwa describes as having the highest bleedless score of the vocal models. Pick it for vocals with as little instrument bleed as possible.",
+    "links": [
+      {
+        "label": "unwa on Hugging Face",
+        "url": "https://huggingface.co/pcunwa/BS-Roformer-Revive"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_kim_ft2_bleedless_unwa.ckpt": {
+    "author": "unwa",
+    "summary": "Fine-tune of the Kim MelBand Roformer that favours keeping instruments out of the vocal. Used in the Clean vocal preset, and popular for phase-fixing instrumentals.",
+    "links": [
+      {
+        "label": "unwa on Hugging Face",
+        "url": "https://huggingface.co/pcunwa/Kim-Mel-Band-Roformer-FT"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "bs_roformer_vocals_revive_v3e_unwa.ckpt": {
+    "author": "unwa",
+    "summary": "Fine-tune of Viperx 1297 pushed for fullness: keeps harmonies and quiet vocal detail at the cost of more instrument bleed.",
+    "links": [
+      {
+        "label": "unwa on Hugging Face",
+        "url": "https://huggingface.co/pcunwa/BS-Roformer-Revive"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_vocals_becruily.ckpt": {
+    "author": "becruily",
+    "summary": "MelBand Roformer vocal model from becruily that captures backing vocals and harmonies well. The Full vocal preset pairs it with Revive 3e; people also use it to phase-fix instrumentals.",
+    "links": [
+      {
+        "label": "becruily on Hugging Face",
+        "url": "https://huggingface.co/becruily/mel-band-roformer-vocals"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_vocals_fv4_gabox.ckpt": {
+    "author": "Gabox",
+    "summary": "Gabox's fourth full-vocal MelBand Roformer. Fuller than big Beta 6X but noisier, which is why the RVC preset averages the two.",
+    "links": [
+      {
+        "label": "Gabox on Hugging Face",
+        "url": "https://huggingface.co/GaboxR67/MelBandRoformers"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_instrumental_instv8_gabox.ckpt": {
+    "author": "Gabox",
+    "summary": "Gabox's eighth instrumental MelBand Roformer, a middle road between noise and fullness. The Balanced instrumental preset pairs it with Resurrection Inst.",
+    "links": [
+      {
+        "label": "Gabox on Hugging Face",
+        "url": "https://huggingface.co/GaboxR67/MelBandRoformers"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "bs_roformer_instrumental_resurrection_unwa.ckpt": {
+    "author": "unwa",
+    "summary": "BS-Roformer instrumental model from unwa, about 200 MB. Fuller than most but sometimes noisier, and the instrumental presets lean on it.",
+    "links": [
+      {
+        "label": "unwa on Hugging Face",
+        "url": "https://huggingface.co/pcunwa/BS-Roformer-Resurrection"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_instrumental_fv7z_gabox.ckpt": {
+    "author": "Gabox",
+    "summary": "Gabox's Fv7z instrumental MelBand Roformer, chosen for the Clean instrumental preset because it leaves little vocal behind.",
+    "links": [
+      {
+        "label": "Gabox on Hugging Face",
+        "url": "https://huggingface.co/GaboxR67/MelBandRoformers"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "melband_roformer_inst_v1e_plus.ckpt": {
+    "author": "unwa",
+    "summary": "unwa's v1e+ instrumental MelBand Roformer, on the fuller side. The Full instrumental preset uses it to keep as much of the instruments as it can.",
+    "links": [
+      {
+        "label": "unwa on Hugging Face",
+        "url": "https://huggingface.co/pcunwa/Mel-Band-Roformer-Inst"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_instrumental_becruily.ckpt": {
+    "author": "becruily",
+    "summary": "becruily's instrumental MelBand Roformer, among the highest-scoring public instrumental models on SDR. Paired with v1e+ in the Full instrumental preset.",
+    "links": [
+      {
+        "label": "becruily on Hugging Face",
+        "url": "https://huggingface.co/becruily/mel-band-roformer-instrumental"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "UVR-MDX-NET-Inst_HQ_5.onnx": {
+    "author": "Anjok",
+    "summary": "Fifth release of the MDX-Net instrumental model from Ultimate Vocal Remover. A small ONNX model that runs fast, so the Low Resource preset uses it; some users find it leaks less than unwa's v1e on some songs but dips on others.",
+    "links": [
+      {
+        "label": "UVR model repository",
+        "url": "https://github.com/TRvlvr/model_repo/releases/tag/all_public_uvr_models"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt": {
+    "author": "aufr33, viperx",
+    "summary": "Karaoke model that separates the lead vocal from the backing vocals. Newer models beat it on scores, but it can be more consistent, so the Karaoke preset keeps it.",
+    "links": [
+      {
+        "label": "audio-separator model list",
+        "url": "https://github.com/nomadkaraoke/python-audio-separator/blob/main/audio_separator/models.json"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_karaoke_gabox_v2.ckpt": {
+    "author": "Gabox",
+    "summary": "Gabox's second MelBand Roformer karaoke model, made with aufr33. One of the three models averaged in the Karaoke preset.",
+    "links": [
+      {
+        "label": "Gabox on Hugging Face",
+        "url": "https://huggingface.co/GaboxR67/MelBandRoformers"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_karaoke_becruily.ckpt": {
+    "author": "becruily",
+    "summary": "becruily's MelBand Roformer karaoke model, generally rated above the older aufr33 and viperx one. One of the three models averaged in the Karaoke preset.",
+    "links": [
+      {
+        "label": "becruily on Hugging Face",
+        "url": "https://huggingface.co/becruily/mel-band-roformer-karaoke"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "bs_roformer_karaoke_anvuew.ckpt": {
+    "author": "anvuew",
+    "summary": "BS-Roformer karaoke model. Users report fuller, brighter lead vocals than becruily's and better handling of vocals with radio effects.",
+    "links": [
+      {
+        "label": "anvuew on Hugging Face",
+        "url": "https://huggingface.co/anvuew/karaoke_bs_roformer"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "bs_roformer_karaoke_frazer_becruily.ckpt": {
+    "author": "becruily, frazer",
+    "summary": "BS-Roformer karaoke model by frazer and becruily, good at clearing backing vocals. Users hear its lead as slightly more compressed than anvuew's.",
+    "links": [
+      {
+        "label": "becruily on Hugging Face",
+        "url": "https://huggingface.co/becruily/bs-roformer-karaoke"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "MDX23C-DrumSep-aufr33-jarredou.ckpt": {
+    "author": "aufr33, jarredou",
+    "summary": "Splits a drum stem into kick, snare, toms, hi-hat, ride and crash. Kick, snare and toms come out cleanly; telling ride, hi-hat and crash apart is harder.",
+    "links": [
+      {
+        "label": "Model files (mirror)",
+        "url": "https://huggingface.co/noblebarkrr/mvsepless_resources/tree/main/mdx23c"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "model_bs_roformer_ep_937_sdr_10.5309.ckpt": {
+    "author": "viperx",
+    "summary": "The Viperx 1053 BS-Roformer, which puts drums and bass together in one stem. Not a vocal model, despite the Viperx name on the well-known 1297 and 1296 ones.",
+    "links": [
+      {
+        "label": "audio-separator model list",
+        "url": "https://github.com/nomadkaraoke/python-audio-separator/blob/main/audio_separator/models.json"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt": {
+    "author": "anvuew",
+    "summary": "De-reverb for vocal stems, fine-tuned from the Kim vocal model. It was trained on mono dry vocals, so it tends to collapse stereo or layered vocals to mono.",
+    "links": [
+      {
+        "label": "anvuew on Hugging Face",
+        "url": "https://huggingface.co/anvuew/dereverb_mel_band_roformer"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "dereverb_mel_band_roformer_less_aggressive_anvuew_sdr_18.8050.ckpt": {
+    "author": "anvuew",
+    "summary": "Gentler variant of anvuew's de-reverb, taken from a mid-training checkpoint picked for stereo and layered vocals. Use it when the standard one over-processes.",
+    "links": [
+      {
+        "label": "anvuew on Hugging Face",
+        "url": "https://huggingface.co/anvuew/dereverb_mel_band_roformer"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "MDX23C-De-Reverb-aufr33-jarredou.ckpt": {
+    "author": "aufr33, jarredou",
+    "summary": "MDX23C de-reverb model, an older option than the MelBand de-reverb models.",
+    "links": [
+      {
+        "label": "audio-separator model list",
+        "url": "https://github.com/nomadkaraoke/python-audio-separator/blob/main/audio_separator/models.json"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "dereverb-echo_mel_band_roformer_sdr_13.4843_v2.ckpt": {
+    "author": "Sucial",
+    "summary": "MelBand Roformer that removes echo as well as reverb from a vocal. Reach for it when delay tails survive a plain de-reverb.",
+    "links": [
+      {
+        "label": "audio-separator model list",
+        "url": "https://github.com/nomadkaraoke/python-audio-separator/blob/main/audio_separator/models.json"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "bs_roformer_male_female_by_aufr33_sdr_7.2889.ckpt": {
+    "author": "aufr33",
+    "summary": "Separates male from female voices singing together, built on Sucial's chorus model. It cannot split singers who take turns.",
+    "links": [
+      {
+        "label": "Sucial's original on Hugging Face",
+        "url": "https://huggingface.co/Sucial/Chorus_Male_Female_BS_Roformer"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "model_chorus_bs_roformer_ep_267_sdr_24.1275.ckpt": {
+    "author": "Sucial",
+    "summary": "The original male/female chorus BS-Roformer. Its author calls it experimental, since it was trained only on Chinese songs, and it cannot split singers who take turns.",
+    "links": [
+      {
+        "label": "Sucial on Hugging Face",
+        "url": "https://huggingface.co/Sucial/Chorus_Male_Female_BS_Roformer"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_crowd_aufr33_viperx_sdr_8.7144.ckpt": {
+    "author": "aufr33, viperx",
+    "summary": "Removes audience noise from live recordings. Users get the best result feeding it the original recording rather than a pre-cleaned one.",
+    "links": [
+      {
+        "label": "Release v1.0.4 (ZFTurbo)",
+        "url": "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v.1.0.4"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
+  },
+  "mel_band_roformer_bleed_suppressor_v1.ckpt": {
+    "author": "unwa, 97chris",
+    "summary": "Removes leftover vocal bleed from an instrumental stem, made with unwa's v1 instrumental in mind. Run it after an instrumental model.",
+    "links": [
+      {
+        "label": "audio-separator model list",
+        "url": "https://github.com/nomadkaraoke/python-audio-separator/blob/main/audio_separator/models.json"
+      },
+      {
+        "label": "Community guide by deton24",
+        "url": "https://docs.google.com/document/d/17fjNvJzj8ZGSer7c7OFe_CNfUKbAxEh_OBv94ZdRG5c/"
+      }
+    ]
   }
 }

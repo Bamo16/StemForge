@@ -6,6 +6,8 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 
 ### Added
 
+- **Notes for the models StemForge relies on** (#93, hand-written notes for the models StemForge relies on): the Models details flyout now carries a short note and source links for every model a built-in preset uses, plus MDX23C DrumSep, the Viperx 1053 drum-and-bass split, the de-reverb and de-echo models, the karaoke and male/female models, crowd removal and the bleed suppressor. Models without a note show the facts only.
+
 - **Progress for composite models** (#72, best-effort progress for composite models): a bag model such as `htdemucs_ft` runs four sub-models that each restart the progress counter; the bar used to jump near-complete after the first and then reset. It now counts each restart as the next sub-model, so it climbs once from 0 to the end of the run and never goes back. Models that are not bags report exactly as before. The demucs pass multiplier is not read, so one pass per sub-model is assumed and a surplus stream holds the bar at its peak.
 
 - **`separate --progress json`** (#84, machine-readable streaming progress for programmatic callers): stdout carries one versioned JSON object per line (`v`, `type`), flushed per line: `progress` records that name the input of the batch, the phase, a non-decreasing percent and the run, model and stem, a heartbeat every 10 seconds of silence so a caller can detect a stall, and one terminal `result` (`succeeded`, `partial`, `failed` or `cancelled`, with the exit code and every written path). `--json` is unchanged and cannot be combined with it; stderr carries no progress. The record shapes are documented in the README.
