@@ -57,6 +57,23 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
 
         [CommandOption("--json")]
         public bool Json { get; set; }
+
+        /// <summary>"json" streams typed NDJSON progress records on stdout, ending in a result record.</summary>
+        [CommandOption("--progress")]
+        public string? Progress { get; set; }
+    }
+
+    /// <summary>
+    /// Reports a failure before any input ran: "Error: ..." on stderr as always, and under
+    /// <c>--progress json</c> also a terminal <c>failed</c> result record on stdout, so a stream
+    /// consumer always sees how the run ended.
+    /// </summary>
+    private static int Fail(Settings settings, string message, int exitCode = 1)
+    {
+        Console.Error.WriteLine($"Error: {message}");
+        if (settings.Progress == "json")
+            new StreamingBatchProgress(Console.Out).WriteResult("failed", exitCode, [], message);
+        return exitCode;
     }
 
     protected override async Task<int> ExecuteAsync(
@@ -65,6 +82,11 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
         CancellationToken cancellationToken
     )
     {
+        if (settings.Progress is { } mode && mode != "json")
+            return Fail(settings, $"--progress takes \"json\", not \"{mode}\".");
+        if (settings.Progress is not null && settings.Json)
+            return Fail(settings, "--progress json and --json cannot be combined.");
+
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
         using var cancellation = TwoStageCancellation.Install(
@@ -85,31 +107,23 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
 
         if (!TryApplyMetadataLanguage(settings.MetadataLanguage, appSettings))
         {
-            Console.Error.WriteLine($"Error: {MetadataLanguageError}");
-            return 1;
+            return Fail(settings, MetadataLanguageError);
         }
 
         if (!HasWorkToDo(settings.PresetIds, settings.Model, settings.ExtractDrums))
         {
-            Console.Error.WriteLine(
-                "Error: give at least one of --preset, --model or --extract-drums."
-            );
-            return 1;
+            return Fail(settings, "give at least one of --preset, --model or --extract-drums.");
         }
 
         if (UrlInputRejectingSourceUrl(settings.Inputs, settings.SourceUrl) is { } urlInput)
         {
-            Console.Error.WriteLine(
-                $"Error: --source-url applies to a local file, not to the URL {urlInput}."
-            );
-            return 1;
+            return Fail(settings, $"--source-url applies to a local file, not to the URL {urlInput}.");
         }
 
         // Require at least one input.
         if (settings.Inputs is not { Length: > 0 })
         {
-            Console.Error.WriteLine("Error: at least one input is required.");
-            return 1;
+            return Fail(settings, "at least one input is required.");
         }
 
         // Validate all preset IDs up front before any work begins, against the same catalog the
@@ -122,8 +136,7 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
         var presetValidation = ValidatePresets(settings.PresetIds ?? [], catalog);
         if (presetValidation.ExitCode != 0)
         {
-            Console.Error.WriteLine($"Error: {presetValidation.ErrorMessage}");
-            return presetValidation.ExitCode;
+            return Fail(settings, presetValidation.ErrorMessage!, presetValidation.ExitCode);
         }
 
         // Only a --model run pays for listing the model catalog.
@@ -137,8 +150,7 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
         var modelValidation = ValidateModel(settings.Model, settings.KeepStems, models);
         if (modelValidation.ExitCode != 0)
         {
-            Console.Error.WriteLine($"Error: {modelValidation.ErrorMessage}");
-            return modelValidation.ExitCode;
+            return Fail(settings, modelValidation.ErrorMessage!, modelValidation.ExitCode);
         }
 
         if (modelValidation is { Info: { } modelInfo } && settings.KeepStems is { Length: > 0 })
@@ -157,8 +169,7 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
         var formatValidation = ValidateFormat(settings.Format, appSettings);
         if (formatValidation.ExitCode != 0)
         {
-            Console.Error.WriteLine($"Error: {formatValidation.ErrorMessage}");
-            return formatValidation.ExitCode;
+            return Fail(settings, formatValidation.ErrorMessage!, formatValidation.ExitCode);
         }
 
         var resolvedFormat = formatValidation.ResolvedFormat;
@@ -180,7 +191,8 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
         var display = BatchProgressFactory.Create(
             AnsiConsole.Console,
             settings.Verbose,
-            settings.Json
+            settings.Json,
+            streamJson: settings.Progress == "json"
         );
         using var logScope = ProgressLogBridge.Activate(display);
 
@@ -325,6 +337,24 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
                 }
             }
         );
+
+        if (display is StreamingBatchProgress stream)
+        {
+            var code =
+                cancelled ? (succeeded > 0 ? 2 : 1)
+                : succeeded == 0 ? 1
+                : succeeded == total ? 0
+                : 2;
+            stream.WriteResult(
+                cancelled ? "cancelled"
+                    : code == 0 ? "succeeded"
+                    : code == 2 ? "partial"
+                    : "failed",
+                code,
+                [.. results.Select(r => new StreamingBatchProgress.InputResult(r.Input, r.Succeeded, r.OutputFiles, r.Error))]
+            );
+            return code;
+        }
 
         if (settings.Json)
         {

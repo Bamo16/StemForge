@@ -38,6 +38,18 @@ internal interface IInputProgress : IDisposable
     void Complete(InputOutcome outcome, string? message);
 }
 
+/// <summary>
+/// An <see cref="IInputProgress"/> that also wants the un-flattened pipeline update (the streaming
+/// <c>--progress json</c> surface). <see cref="JobProgressReporter"/> calls this instead of
+/// <see cref="IInputProgress.Report(int, string?)"/> when the handle implements it.
+/// </summary>
+internal interface IDetailedInputProgress : IInputProgress
+{
+    /// <param name="update">The raw pipeline update.</param>
+    /// <param name="overallPercent">The monotonic (running peak) percentage for this input.</param>
+    void Report(JobUpdate update, int overallPercent);
+}
+
 internal enum InputOutcome
 {
     Succeeded,

@@ -42,6 +42,12 @@ internal sealed class JobProgressReporter(IInputProgress input) : IProgress<JobU
             if (update.OverallPercent > _peak)
                 _peak = update.OverallPercent;
 
+            if (input is IDetailedInputProgress detailed)
+            {
+                detailed.Report(update, _peak);
+                return;
+            }
+
             input.Report(_peak, PhaseActivity.Describe(update, _model, _modelIndex, _modelCount));
         }
     }

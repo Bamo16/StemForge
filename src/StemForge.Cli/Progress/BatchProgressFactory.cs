@@ -31,9 +31,16 @@ internal static class BatchProgressFactory
     ///
     /// <paramref name="json"/> takes precedence over both: stdout must carry only the final JSON
     /// payload the command writes after the batch completes, so progress is dropped entirely.
+    /// <paramref name="streamJson"/> (<c>--progress json</c>) streams typed NDJSON records instead.
     /// </summary>
-    internal static IBatchProgress Create(IAnsiConsole console, bool verbose, bool json = false) =>
-        json ? new JsonBatchProgress()
+    internal static IBatchProgress Create(
+        IAnsiConsole console,
+        bool verbose,
+        bool json = false,
+        bool streamJson = false
+    ) =>
+        streamJson ? new StreamingBatchProgress(Console.Out)
+        : json ? new JsonBatchProgress()
         : !verbose && ShouldUseLiveDisplay(console) ? new LiveBatchProgress(console, verbose)
         : new PlainBatchProgress(Console.Out, Console.Error, verbose);
 }
