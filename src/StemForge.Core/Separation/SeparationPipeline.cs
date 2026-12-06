@@ -151,7 +151,7 @@ public sealed class SeparationPipeline(
             int currentModelCount = 1;
             var modelProgress = new ModelProgressAggregator(1);
 
-            var driverProgress = new Progress<JobProgress>(p =>
+            var driverProgress = new SynchronousProgress<JobProgress>(p =>
             {
                 var phase = p as PhaseProgress;
                 var tick = p as ProgressTick;
@@ -289,7 +289,7 @@ public sealed class SeparationPipeline(
             int drumModelCount = 1;
             var drumModelProgress = new ModelProgressAggregator(1);
 
-            var drumProgress = new Progress<JobProgress>(p =>
+            var drumProgress = new SynchronousProgress<JobProgress>(p =>
             {
                 var phase = p as PhaseProgress;
                 var tick = p as ProgressTick;

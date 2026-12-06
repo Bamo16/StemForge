@@ -517,14 +517,12 @@ public sealed class SeparationPipelineTests : IDisposable
         }
         _driver.EnqueueRun(SuccessResult(output), events);
 
-        var updates = new System.Collections.Concurrent.ConcurrentQueue<JobUpdate>();
+        var updates = new List<JobUpdate>();
         await _pipeline.RunAsync(
             job,
-            new Progress<JobUpdate>(updates.Enqueue),
+            new SynchronousProgress<JobUpdate>(updates.Add),
             ct: TestContext.Current.CancellationToken
         );
-        for (var i = 0; i < 200 && !updates.Any(u => u.Phase == "run_complete"); i++)
-            await Task.Delay(10, TestContext.Current.CancellationToken);
 
         var percents = updates
             .Where(u => u.Phase == "progress")
