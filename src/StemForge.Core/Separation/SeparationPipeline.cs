@@ -149,6 +149,7 @@ public sealed class SeparationPipeline(
             // Per-run model tracking for within-preset percentage math.
             int currentModelIndex = 1;
             int currentModelCount = 1;
+            var modelProgress = new ModelProgressAggregator(1);
 
             var driverProgress = new Progress<JobProgress>(p =>
             {
@@ -161,12 +162,15 @@ public sealed class SeparationPipeline(
                 {
                     currentModelIndex = phase.ModelIndex ?? 1;
                     currentModelCount = phase.ModelCount ?? 1;
+                    modelProgress = new ModelProgressAggregator(
+                        ModelProgressAggregator.StreamsFor(phase.Model)
+                    );
                 }
 
                 int overallPercent;
                 if (tick is { Total: > 0 and var total, Current: { } cur })
                 {
-                    var withinModel = Math.Min(100, cur * 100 / total);
+                    var withinModel = modelProgress.Add(cur, total, tick.Final == true);
                     var withinPreset =
                         ((currentModelIndex - 1) * 100 + withinModel) / currentModelCount;
                     // Cap at 99: some models (e.g. Demucs BagOfModels) reset the progress bar
@@ -283,6 +287,7 @@ public sealed class SeparationPipeline(
 
             int drumModelIndex = 1;
             int drumModelCount = 1;
+            var drumModelProgress = new ModelProgressAggregator(1);
 
             var drumProgress = new Progress<JobProgress>(p =>
             {
@@ -295,12 +300,15 @@ public sealed class SeparationPipeline(
                 {
                     drumModelIndex = phase.ModelIndex ?? 1;
                     drumModelCount = phase.ModelCount ?? 1;
+                    drumModelProgress = new ModelProgressAggregator(
+                        ModelProgressAggregator.StreamsFor(phase.Model)
+                    );
                 }
 
                 int overallPercent;
                 if (tick is { Total: > 0 and var total, Current: { } cur })
                 {
-                    var withinModel = Math.Min(100, cur * 100 / total);
+                    var withinModel = drumModelProgress.Add(cur, total, tick.Final == true);
                     var withinPreset = ((drumModelIndex - 1) * 100 + withinModel) / drumModelCount;
                     // Cap at 99 for the same reason as the preset loop (Demucs BagOfModels).
                     overallPercent = Math.Min(

@@ -48,6 +48,9 @@ public sealed record ModelProfile(
     public StemSource Confidence =>
         Stems.Count == 0 ? StemSource.Unknown : Stems.Min(s => s.Source);
 
+    /// <summary>Sub-models run inside this weight file: 1 unless <see cref="IsComposite"/> and the count is known.</summary>
+    public int SubModelCount => IsComposite ? ModelProfileResolver.SubModelCount(Filename) : 1;
+
     /// <summary>True when no output stems could be resolved by any tier.</summary>
     public bool IsUnknown => Stems.Count == 0;
 }

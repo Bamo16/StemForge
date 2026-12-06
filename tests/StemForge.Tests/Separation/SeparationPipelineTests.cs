@@ -493,6 +493,51 @@ public sealed class SeparationPipelineTests : IDisposable
         Assert.Equal(88, runBProgress.OverallPercent);
     }
 
+    [Fact]
+    public async Task RunAsync_CompositeModel_ProgressIsMonotonicAcrossSubModelStreams()
+    {
+        var input = CreateFlacFile("input.flac");
+        var output = CreateFlacFile("out.flac");
+        var job = MakeJob(input, [MakeSingleModelPreset("ft", "Bag")]);
+
+        var events = new List<JobProgress>
+        {
+            new PhaseProgress(JobPhase.LoadingModel)
+            {
+                Model = "htdemucs_ft.yaml",
+                ModelIndex = 1,
+                ModelCount = 1,
+            },
+        };
+        for (var stream = 0; stream < 4; stream++)
+        {
+            for (var c = 1; c <= 4; c++)
+                events.Add(new ProgressTick { Current = c * 25, Total = 100 });
+            events.Add(new ProgressTick { Current = 100, Total = 100, Final = true });
+        }
+        _driver.EnqueueRun(SuccessResult(output), events);
+
+        var updates = new System.Collections.Concurrent.ConcurrentQueue<JobUpdate>();
+        await _pipeline.RunAsync(
+            job,
+            new Progress<JobUpdate>(updates.Enqueue),
+            ct: TestContext.Current.CancellationToken
+        );
+        for (var i = 0; i < 200 && !updates.Any(u => u.Phase == "run_complete"); i++)
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+
+        var percents = updates
+            .Where(u => u.Phase == "progress")
+            .Select(u => u.OverallPercent)
+            .ToList();
+        Assert.Equal(20, percents.Count);
+        Assert.Equal(percents.Order(), percents);
+        // First sub-model finished: a quarter of the run, not near-complete.
+        Assert.Equal(25, percents[4]);
+        Assert.Equal(99, percents[^1]);
+        Assert.Equal(100, updates.Last(u => u.Phase == "run_complete").OverallPercent);
+    }
+
     // ── Test 4: First-preset failure stops pipeline ───────────────────────────
 
     [Fact]

@@ -190,6 +190,14 @@ public sealed class ModelProfileResolver(IModelConfigSource? configSource = null
         return f.Contains("_ft") || f.Contains("_6s") || f.Contains("htdemucs_ft");
     }
 
+    /// <summary>
+    /// How many sub-models a composite weight file runs internally (and so how many progress
+    /// streams it emits). <c>htdemucs_ft</c> is a bag of four, one per stem. Other composite names
+    /// (e.g. <c>htdemucs_6s</c>, a single model) have no known count and report 1.
+    /// </summary>
+    internal static int SubModelCount(string filename) =>
+        filename.Contains("htdemucs_ft", StringComparison.OrdinalIgnoreCase) ? 4 : 1;
+
     private static bool Contains(string haystack, params string[] needles) =>
         needles.Any(n => haystack.Contains(n, StringComparison.Ordinal));
 }
