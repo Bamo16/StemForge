@@ -497,6 +497,17 @@
                                     </StackPanel>
                                 </Border>
 
+                                <!-- yt-dlp reported the cookie source unusable but still resolved,
+                                so the cookies were not used (#76). -->
+                                <Border Classes="premiumWarn"
+                                        IsVisible="{Binding HasUrlCookieWarning}"
+                                        ToolTip.Tip="{Binding UrlCookieWarning}">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <Path Classes="warnGlyph" />
+                                        <TextBlock Classes="premiumWarnText" Text="Cookies not used" />
+                                    </StackPanel>
+                                </Border>
+
                                 <!-- Single hover-help affordance for whichever premium chip is
                                 showing; the states are mutually exclusive. Per ADR 0001 the
                                 tooltip hangs off the icon rather than the chip, so users can see

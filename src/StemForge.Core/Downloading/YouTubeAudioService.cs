@@ -26,6 +26,30 @@ public sealed class YouTubeAudioService(
         CancellationToken ct = default
     )
     {
+        try
+        {
+            return await ResolveCoreAsync(url, settings, log, ct);
+        }
+        catch (ProcessRunner.ProcessFailedException ex)
+            when (ResolveFailure.Classify(ex.Stderr) is var kind
+                && ResolveFailure.Describe(kind) is { } plain
+            )
+        {
+            AppLogger.Debug("yt-dlp", $"Resolve failed ({kind}): {ex.Message}");
+            throw new ResolveFailedException(kind, plain, ex);
+        }
+    }
+
+    private async Task<YtDlpMetadata> ResolveCoreAsync(
+        string url,
+        AppSettings settings,
+        IProgress<string>? log,
+        CancellationToken ct
+    )
+    {
+        // Cookie-source warnings the user would otherwise never see (#76).
+        var cookieWarnings = new List<string>();
+
         // A stale yt-dlp gets media URLs YouTube refuses (#95), so bring it current first.
         await _updater.EnsureCurrentAsync(ct);
 
@@ -78,9 +102,19 @@ public sealed class YouTubeAudioService(
                     + "continuing without them, so premium formats are unavailable.";
                 AppLogger.Warning("yt-dlp", message);
                 log?.Report($"WARNING: {message}");
+                cookieWarnings.Add(message);
 
                 result = await _runner.RunStreamingStderrAsync(_paths.Ytdlp, args, log, ct: ct);
             }
+        }
+
+        // A malformed cookie file or unreadable browser database warns yet still resolves, so the
+        // warning is the only sign the cookies were not used.
+        if (ResolveFailure.CookieWarning(result.Stderr) is { } cookieWarning)
+        {
+            AppLogger.Warning("yt-dlp", cookieWarning);
+            log?.Report($"WARNING: {cookieWarning}");
+            cookieWarnings.Add(cookieWarning);
         }
 
         var info = DeserializeVideoInfo(result.Stdout);
@@ -124,7 +158,8 @@ public sealed class YouTubeAudioService(
             ReleaseYear: info.ReleaseYear,
             Album: info.Album,
             AlbumArtist: info.AlbumArtist,
-            TrackNumber: info.TrackNumber
+            TrackNumber: info.TrackNumber,
+            CookieWarnings: cookieWarnings
         );
 
         // Here, before anything reads the name, so the reported and written names stay one (ADR 0014).
@@ -179,22 +214,47 @@ public sealed class YouTubeAudioService(
         string url,
         AppSettings settings,
         CancellationToken ct = default
+    ) => (await PreviewAudioFormatAsync(url, settings, ct)).Meta;
+
+    /// <summary>
+    /// The preview resolve with a reason for a failure alongside the null metadata (#76). Still
+    /// never throws; <see cref="ResolveFailureKind.Unknown"/> means no cause was recognised.
+    /// </summary>
+    public async Task<PreviewResult> PreviewAudioFormatAsync(
+        string url,
+        AppSettings settings,
+        CancellationToken ct = default
     )
     {
         try
         {
-            return await ResolveAsync(url, settings, log: null, ct);
+            return new PreviewResult(await ResolveAsync(url, settings, log: null, ct));
         }
         catch (OperationCanceledException)
         {
-            return null;
+            return new PreviewResult(null);
+        }
+        catch (ResolveFailedException ex)
+        {
+            AppLogger.Debug(
+                "yt-dlp",
+                $"Format preview failed ({ex.Kind}): {ex.InnerException?.Message}"
+            );
+            return new PreviewResult(null, ex.Kind, ex.Message);
         }
         catch (Exception ex)
         {
             AppLogger.Debug("yt-dlp", $"Format preview failed: {ex.Message}");
-            return null;
+            return new PreviewResult(null);
         }
     }
+
+    /// <summary>A preview resolve: the metadata, or null with why (<see cref="Failure"/> and its plain <see cref="Message"/>).</summary>
+    public sealed record PreviewResult(
+        YtDlpMetadata? Meta,
+        ResolveFailureKind Failure = ResolveFailureKind.Unknown,
+        string? Message = null
+    );
 
     public async Task<string> DownloadAsync(
         YtDlpMetadata meta,

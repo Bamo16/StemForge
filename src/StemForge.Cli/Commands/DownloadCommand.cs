@@ -310,6 +310,9 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
                         meta = pinnedMeta;
                     }
 
+                    foreach (var cookieWarning in meta.CookieWarnings ?? [])
+                        Console.Error.WriteLine($"Warning: {cookieWarning}");
+
                     // Fires regardless of the flags above, so a dead browser session is still
                     // reported when the caller passed nothing at all.
                     var premiumStatus = PremiumExpectation.Evaluate(meta, premiumExpected);

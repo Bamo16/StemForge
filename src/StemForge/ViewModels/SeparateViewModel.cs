@@ -339,6 +339,13 @@ public partial class SeparateViewModel : PageViewModelBase
     [NotifyPropertyChangedFor(nameof(ShowUrlFormatRow))]
     public partial string? UrlFetchError { get; set; }
 
+    /// <summary>A broken cookie source seen during the resolve, shown beside the chips (#76).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUrlCookieWarning))]
+    public partial string? UrlCookieWarning { get; set; }
+
+    public bool HasUrlCookieWarning => UrlCookieWarning is not null;
+
     public bool HasUrlFetchError => UrlFetchError is not null;
 
     public bool ShowUrlFormatRow =>
@@ -773,6 +780,7 @@ public partial class SeparateViewModel : PageViewModelBase
         UrlSampleRate = null;
         UrlDuration = null;
         UrlFetchError = null;
+        UrlCookieWarning = null;
         UrlPremiumStatus = PremiumStatus.NotApplicable;
         FormatPickerItems.Clear();
         IsFormatPickerOpen = false;
@@ -798,7 +806,8 @@ public partial class SeparateViewModel : PageViewModelBase
             if (!skipDelay)
                 await Task.Delay(800, ct);
 
-            var meta = await _ytAudio.GetAudioFormatInfoAsync(normalizedUrl, _settings, ct);
+            var preview = await _ytAudio.PreviewAudioFormatAsync(normalizedUrl, _settings, ct);
+            var meta = preview.Meta;
 
             // If a newer fetch has taken over, drop this result on the floor.
             if (!IsActive())
@@ -807,7 +816,7 @@ public partial class SeparateViewModel : PageViewModelBase
             if (meta is null)
             {
                 if (!ct.IsCancellationRequested)
-                    UrlFetchError = "Couldn't resolve format — check the URL";
+                    UrlFetchError = preview.Message ?? "Couldn't resolve format — check the URL";
                 return;
             }
 
@@ -817,6 +826,9 @@ public partial class SeparateViewModel : PageViewModelBase
 
             UrlTitle = meta.DisplayTitle;
             RefreshPremiumStatus();
+            UrlCookieWarning = meta.CookieWarnings is { Count: > 0 } warnings
+                ? string.Join(" ", warnings)
+                : null;
             if (meta.SourceCodec is { Length: > 0 } codec && codec != "none")
                 UrlCodec = AudioFormatInfo.PrettyCodec(codec);
             if (meta.SourceBitrateKbps is { } kbps)

@@ -235,6 +235,9 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
                             continue;
                         }
 
+                        foreach (var cookieWarning in resolution.Meta?.CookieWarnings ?? [])
+                            Console.Error.WriteLine($"Warning: {cookieWarning}");
+
                         reportedInput = normalizedUrl;
                         displayLabel = resolution.Title!;
                         job = new JobRecord(

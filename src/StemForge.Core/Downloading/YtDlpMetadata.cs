@@ -24,7 +24,9 @@ public sealed record YtDlpMetadata(
     string? AlbumArtist = null,
     int? TrackNumber = null,
     // The upload's own title when Title is YouTube Music's English form, kept for the provenance.
-    string? OriginalTitle = null
+    string? OriginalTitle = null,
+    // Plain notices that the cookie source was broken or unused during this resolve (#76).
+    IReadOnlyList<string>? CookieWarnings = null
 )
 {
     /// <summary>

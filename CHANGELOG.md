@@ -6,6 +6,8 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 
 ### Added
 
+- **Why a URL failed to resolve** (#76, distinguish why a URL failed to resolve): the GUI preview now says whether the URL is unsupported, the network is unreachable, the video needs a sign-in, it is geo-restricted, or the cookie source is unusable, instead of always "check the URL". A malformed cookie file or unreadable browser database that yt-dlp only warns about now shows as a "Cookies not used" chip in the GUI and a `Warning:` line on stderr in `download` and `separate`. Text yt-dlp words differently is left unexplained rather than guessed at.
+
 - **English names from YouTube Music** (#86, English names from YouTube Music): a Settings option, off by default, and `--metadata-language en|original` on `download` and `separate` to force it either way for one call. Where YouTube Music has its own English title for a YouTube track, that title names the file and its TITLE tag, and the upload's own title is kept in the provenance as `original-title:`. Nothing is translated; a lookup that fails twice keeps the original name and logs it.
 
 ## [0.6.0] - 2026-12-03
