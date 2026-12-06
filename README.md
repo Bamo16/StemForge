@@ -111,6 +111,7 @@ Both commands take multiple inputs and process them as a batch, continuing past 
 | `--format-id <id>` | download | Fetch a specific source format instead of the automatic pick |
 | `--ensure` | tools | Fetch any bundled tool (ffmpeg with ffprobe, yt-dlp, deno) that is missing and not overridden, then report |
 | `--verbose` | both | Stream full engine logs for troubleshooting (off by default) |
+| `--progress json` | separate | Stream progress as one JSON object per line on stdout, ending in a `result` line ([contract](#streaming-progress-separate---progress-json)). Not with `--json` |
 | `--json` | both, presets, tools | Suppress human output; print a single JSON result payload to stdout |
 
 `--extract-drums` on its own runs only the drum-extraction preset, which is what you want when the source is already an instrumental and the drum stem is the only thing missing:
@@ -153,6 +154,34 @@ Note that this pins the format, not the audio. Every download is normalised to 4
 If you have configured `--cookies-from-browser` (or the equivalent setting) and the audio being fetched is not the Premium one, StemForge says so before downloading, and says which of the reasons applies: the source genuinely has no premium audio, your browser session is no longer signed in, the account those cookies belong to does not have Premium, or a premium format was on offer and you picked a different one. Only the middle two are yours to fix. The distinction matters because an expired cookie is otherwise silent: yt-dlp still succeeds and simply returns the lower-quality format set. With `--json`, the outcome is reported as `premiumStatus` alongside the plain `premiumShortfall` flag.
 
 With `--json`, `download` also reports what identifies the source: `extractorKey` (yt-dlp's, such as `Soundcloud` or `Generic`), `id`, `isGeneric` (a direct link to a media file, whose own `TITLE` tag is left alone), `uploader`, `uploadDate`, `releaseYear`, `album`, `albumArtist` and `trackNumber`, each null when the source does not say.
+
+### Streaming progress (`separate --progress json`)
+
+`--json` stays silent until the run ends. A program that wants to show progress, or to tell a working run from a wedged one, passes `--progress json` instead: stdout carries one JSON object per line, flushed per line, and the last line is always a `result`. It cannot be combined with `--json`. stderr stays human and diagnostic (warnings, errors, the `Resolving ...` note), so a caller that drains stdout before stderr cannot deadlock on progress.
+
+Every record has `"v": 1` and a `type`. A consumer must reject a `v` it does not know. Within `v` 1, fields are only ever added, so ignore fields you do not recognise.
+
+`type: "progress"`:
+
+| field | meaning |
+|---|---|
+| `heartbeat` | `true` for a liveness line: the previous state repeated, written when nothing else was written for 10 seconds (model loading and long inference are silent). `false` otherwise |
+| `input` | `{ "index", "total", "label" }`: which input of the batch this line belongs to (zero-based index; the label is the file name or resolved title). `null` only for a heartbeat before the first input |
+| `phase` | `input_started`, then the pipeline phases (`downloading`, `starting`, `loading_model`, `downloading_model`, `progress`, `ensembling`, `stem_written`, `tagging`, `keep_source`, `run_complete`, ...), then `input_succeeded`, `input_failed` or `input_cancelled`. A phase change is never skipped |
+| `overallPercent` | 0 to 100 for this input, whole percents, never decreasing; `input_succeeded` is 100 |
+| `runIndex`, `runCount`, `runLabel` | which preset run of this input (for example "Vocals"); `null` before the first run |
+| `model`, `modelIndex`, `modelCount`, `stem` | detail where the phase has it, else `null` |
+| `message` | the reason for `input_failed`, a summary for `input_succeeded`, else `null` |
+
+A line is written when the phase, run, model or stem changes or the percent rises, not on every engine tick.
+
+`type: "result"` is the terminal line, written exactly once, also when the run fails before any input starts (then `inputs` is empty and `error` says why):
+
+```json
+{"v":1,"type":"result","status":"partial","exitCode":2,"error":null,"writtenPaths":["..."],"inputs":[{"input":"...","succeeded":true,"outputFiles":["..."],"error":null}]}
+```
+
+`status` is `succeeded` (exit 0), `partial` (exit 2, some inputs failed), `failed` (exit 1) or `cancelled` (Ctrl+C; the exit code is 2 if any input had succeeded, else 1). `exitCode` is the process exit code. `writtenPaths` lists every file written, in input order; `inputs` has the same per-input entries `--json` prints.
 
 ### Finding StemForge's tools
 
