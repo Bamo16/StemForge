@@ -60,13 +60,11 @@ public sealed class ToolCatalogVariantsTests
         var install = AudioSeparatorInstall();
 
         Assert.Contains(install.VariantsFor(OSKind.Windows), v => v.Variant == GpuVariant.DirectML);
-        Assert.DoesNotContain(
-            install.VariantsFor(OSKind.Linux),
-            v => v.Variant == GpuVariant.DirectML
+        Assert.DoesNotContain(install.VariantsFor(OSKind.Linux), v =>
+            v.Variant == GpuVariant.DirectML
         );
-        Assert.DoesNotContain(
-            install.VariantsFor(OSKind.MacOS),
-            v => v.Variant == GpuVariant.DirectML
+        Assert.DoesNotContain(install.VariantsFor(OSKind.MacOS), v =>
+            v.Variant == GpuVariant.DirectML
         );
     }
 }

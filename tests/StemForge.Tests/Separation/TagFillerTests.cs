@@ -6,11 +6,25 @@ namespace StemForge.Tests.Separation;
 
 public sealed class TagFillerTests : IDisposable
 {
-    private static readonly byte[] _minimalFlac = [0x66, 0x4C, 0x61, 0x43, 0x80, 0x00, 0x00, 0x22, .. new byte[34]];
+    private static readonly byte[] _minimalFlac =
+    [
+        0x66,
+        0x4C,
+        0x61,
+        0x43,
+        0x80,
+        0x00,
+        0x00,
+        0x22,
+        .. new byte[34],
+    ];
 
     private static readonly byte[] _cover = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4, 5, 6];
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), $"sftest-fill-{Guid.NewGuid():N}");
+    private readonly string _dir = Path.Combine(
+        Path.GetTempPath(),
+        $"sftest-fill-{Guid.NewGuid():N}"
+    );
 
     public TagFillerTests() => Directory.CreateDirectory(_dir);
 
@@ -57,22 +71,33 @@ public sealed class TagFillerTests : IDisposable
             Album: album
         );
 
-    private static Func<string, CancellationToken, Task<YtDlpMetadata>> Resolver(YtDlpMetadata meta) =>
-        (_, _) => Task.FromResult(meta);
+    private static Func<string, CancellationToken, Task<YtDlpMetadata>> Resolver(
+        YtDlpMetadata meta
+    ) => (_, _) => Task.FromResult(meta);
 
     [Fact]
     public async Task Empty_tags_are_filled_and_the_dry_run_writes_nothing()
     {
         var path = MakeFile("I-S_KVXMyjg", t => t.Title = "Boys Noize - Sireneh");
 
-        var dry = await TagFiller.RunAsync([path], Resolver(Meta()), dryRun: true, ct: TestContext.Current.CancellationToken);
+        var dry = await TagFiller.RunAsync(
+            [path],
+            Resolver(Meta()),
+            dryRun: true,
+            ct: TestContext.Current.CancellationToken
+        );
         Assert.Equal(TagFillStatus.WouldFill, dry[0].Status);
         Assert.Contains(new KeyValuePair<string, string>("album", "7LLVSION"), dry[0].Fields!);
         Assert.Contains(new KeyValuePair<string, string>("year", "2025"), dry[0].Fields!);
         using (var f = TFile.Create(path))
             Assert.True(string.IsNullOrEmpty(f.Tag.Album));
 
-        var real = await TagFiller.RunAsync([path], Resolver(Meta()), dryRun: false, ct: TestContext.Current.CancellationToken);
+        var real = await TagFiller.RunAsync(
+            [path],
+            Resolver(Meta()),
+            dryRun: false,
+            ct: TestContext.Current.CancellationToken
+        );
         Assert.Equal(TagFillStatus.Filled, real[0].Status);
         using var written = TFile.Create(path);
         Assert.Equal("7LLVSION", written.Tag.Album);
@@ -83,18 +108,20 @@ public sealed class TagFillerTests : IDisposable
     [Fact]
     public async Task A_tag_that_already_has_a_value_is_kept()
     {
-        var path = MakeFile(
-            "I-S_KVXMyjg",
-            t =>
-            {
-                t.Title = "My own title";
-                t.Performers = ["Mine"];
-                t.Album = "My Album";
-                t.Year = 1999;
-            }
-        );
+        var path = MakeFile("I-S_KVXMyjg", t =>
+        {
+            t.Title = "My own title";
+            t.Performers = ["Mine"];
+            t.Album = "My Album";
+            t.Year = 1999;
+        });
 
-        var rows = await TagFiller.RunAsync([path], Resolver(Meta()), dryRun: false, ct: TestContext.Current.CancellationToken);
+        var rows = await TagFiller.RunAsync(
+            [path],
+            Resolver(Meta()),
+            dryRun: false,
+            ct: TestContext.Current.CancellationToken
+        );
 
         Assert.Equal(TagFillStatus.AlreadyFull, rows[0].Status);
         using var f = TFile.Create(path);
@@ -112,7 +139,12 @@ public sealed class TagFillerTests : IDisposable
         using (var before = TFile.Create(path))
             commentBefore = before.Tag.Comment;
 
-        var rows = await TagFiller.RunAsync([path], Resolver(Meta()), dryRun: false, ct: TestContext.Current.CancellationToken);
+        var rows = await TagFiller.RunAsync(
+            [path],
+            Resolver(Meta()),
+            dryRun: false,
+            ct: TestContext.Current.CancellationToken
+        );
 
         Assert.Equal(TagFillStatus.Filled, rows[0].Status);
         using var f = TFile.Create(path);
@@ -137,7 +169,8 @@ public sealed class TagFillerTests : IDisposable
                         new Exception()
                     )
                 ),
-            dryRun: false, ct: TestContext.Current.CancellationToken
+            dryRun: false,
+            ct: TestContext.Current.CancellationToken
         );
 
         Assert.Equal(TagFillStatus.Offline, rows[0].Status);
@@ -160,7 +193,8 @@ public sealed class TagFillerTests : IDisposable
                 calls++;
                 return Task.FromResult(Meta());
             },
-            dryRun: true, ct: TestContext.Current.CancellationToken
+            dryRun: true,
+            ct: TestContext.Current.CancellationToken
         );
 
         Assert.Equal(TagFillStatus.NoVideoId, rows[0].Status);

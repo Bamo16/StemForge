@@ -14,11 +14,9 @@ public static class ModelNotes
 
     internal static IReadOnlyDictionary<string, ModelNote> Load()
     {
-        using var stream =
-            typeof(ModelNotes).Assembly.GetManifestResourceStream(Resource)
+        using var stream = typeof(ModelNotes).Assembly.GetManifestResourceStream(Resource)
             ?? throw new InvalidOperationException($"Missing embedded resource {Resource}.");
-        var notes =
-            JsonSerializer.Deserialize(stream, ModelNotesJsonContext.Default.ModelNotes)
+        var notes = JsonSerializer.Deserialize(stream, ModelNotesJsonContext.Default.ModelNotes)
             ?? throw new InvalidOperationException($"{Resource} is empty.");
 
         return new Dictionary<string, ModelNote>(notes, StringComparer.OrdinalIgnoreCase);

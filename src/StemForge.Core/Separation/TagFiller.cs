@@ -145,11 +145,11 @@ public static partial class TagFiller
                 {
                     var transient =
                         ex
-                            is ResolveFailedException
+                        is ResolveFailedException
                             {
                                 Kind: ResolveFailureKind.Network or ResolveFailureKind.CookieSource
                             }
-                                or HttpRequestException;
+                            or HttpRequestException;
                     resolved = (
                         null,
                         new TagFillRow(

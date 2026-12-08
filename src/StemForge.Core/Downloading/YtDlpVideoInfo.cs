@@ -232,8 +232,9 @@ public sealed record YtDlpVideoInfo
             return Thumbnail;
 
         // Largest square at or below the cap; if every square exceeds it, the smallest square.
-        var bestSquare =
-            squares.Where(t => t.LongestSide <= SquareSizeCap).MaxBy(t => t.LongestSide)
+        var bestSquare = squares
+            .Where(t => t.LongestSide <= SquareSizeCap)
+            .MaxBy(t => t.LongestSide)
             ?? squares.MinBy(t => t.LongestSide)!;
 
         // A tiny square yields to a dramatically larger non-square.

@@ -49,8 +49,7 @@ public sealed class BundledFetcher(
         if (tool.InstallStrategy is not BundledFetch strategy)
             throw new InvalidOperationException($"{tool.CliName} is not a bundled-fetch tool.");
 
-        var asset =
-            strategy.AssetFor(_platform)
+        var asset = strategy.AssetFor(_platform)
             ?? throw new PlatformNotSupportedException(
                 $"No bundled {tool.CliName} asset for {_platform.Os}/{_platform.Arch}."
             );
@@ -176,20 +175,16 @@ public sealed class BundledFetcher(
             throw new ArgumentOutOfRangeException(nameof(asset), asset.Layout, null);
 
         var missing = new HashSet<string>(fileNames, StringComparer.OrdinalIgnoreCase);
-        ForEachEntry(
-            asset.Format,
-            archivePath,
-            (name, copyTo) =>
-            {
-                // Tar entries are spelled "./ffmpeg"; zip entries plain "ffmpeg".
-                var relative = name.StartsWith("./", StringComparison.Ordinal) ? name[2..] : name;
-                if (relative.Contains('/') || !missing.Remove(relative))
-                    return;
+        ForEachEntry(asset.Format, archivePath, (name, copyTo) =>
+        {
+            // Tar entries are spelled "./ffmpeg"; zip entries plain "ffmpeg".
+            var relative = name.StartsWith("./", StringComparison.Ordinal) ? name[2..] : name;
+            if (relative.Contains('/') || !missing.Remove(relative))
+                return;
 
-                using var dest = File.Create(Path.Combine(targetDir, relative));
-                copyTo(dest);
-            }
-        );
+            using var dest = File.Create(Path.Combine(targetDir, relative));
+            copyTo(dest);
+        });
 
         if (missing.Count > 0)
             throw new InvalidDataException(
@@ -236,14 +231,11 @@ public sealed class BundledFetcher(
                     {
                         if (entry.FullName.EndsWith('/'))
                             continue;
-                        onEntry(
-                            entry.FullName,
-                            dest =>
-                            {
-                                using var src = entry.Open();
-                                src.CopyTo(dest);
-                            }
-                        );
+                        onEntry(entry.FullName, dest =>
+                        {
+                            using var src = entry.Open();
+                            src.CopyTo(dest);
+                        });
                     }
                 }
                 break;
@@ -260,9 +252,8 @@ public sealed class BundledFetcher(
                             is not (TarEntryType.RegularFile or TarEntryType.V7RegularFile)
                         )
                             continue;
-                        onEntry(
-                            entry.Name.Replace('\\', '/'),
-                            dest => entry.DataStream?.CopyTo(dest)
+                        onEntry(entry.Name.Replace('\\', '/'), dest =>
+                            entry.DataStream?.CopyTo(dest)
                         );
                     }
                 }

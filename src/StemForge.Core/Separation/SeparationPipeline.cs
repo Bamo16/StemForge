@@ -96,8 +96,7 @@ public sealed class SeparationPipeline(
         }
         else
         {
-            inputFile =
-                job.InputFilePath
+            inputFile = job.InputFilePath
                 ?? throw new InvalidOperationException(
                     "Job has neither a file path nor a source URL."
                 );

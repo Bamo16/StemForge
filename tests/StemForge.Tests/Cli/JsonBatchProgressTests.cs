@@ -52,15 +52,12 @@ public sealed class JsonBatchProgressTests
     {
         var ran = false;
 
-        await new JsonBatchProgress().RunAsync(
-            1,
-            () =>
-            {
-                ran = true;
+        await new JsonBatchProgress().RunAsync(1, () =>
+        {
+            ran = true;
 
-                return Task.CompletedTask;
-            }
-        );
+            return Task.CompletedTask;
+        });
 
         Assert.True(ran);
         await Assert.ThrowsAsync<InvalidOperationException>(() =>

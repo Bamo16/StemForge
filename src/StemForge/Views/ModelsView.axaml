@@ -1,15 +1,17 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:StemForge.ViewModels"
-             xmlns:cat="using:StemForge.Core.Catalog"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1044" d:DesignHeight="720"
-             x:Class="StemForge.Views.ModelsView"
-             x:DataType="vm:ModelsViewModel">
-
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:StemForge.ViewModels"
+    xmlns:cat="using:StemForge.Core.Catalog"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="1044"
+    d:DesignHeight="720"
+    x:Class="StemForge.Views.ModelsView"
+    x:DataType="vm:ModelsViewModel"
+>
     <UserControl.Styles>
-
         <!-- Filter pill -->
         <Style Selector="Button.filterPill">
             <Setter Property="Background" Value="Transparent" />
@@ -128,88 +130,130 @@
         <Style Selector="TextBox.filterSearch:focus">
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         </Style>
-
     </UserControl.Styles>
 
     <!-- RowDefs: toolbar | filter pills | column headers + list | create-preset panel -->
     <Grid RowDefinitions="50,44,*,Auto">
-
         <!-- ===== Toolbar ===== -->
-        <Border Grid.Row="0"
-                Background="{DynamicResource Bg1Brush}"
-                BorderBrush="{DynamicResource Bg3Brush}"
-                BorderThickness="0,0,0,1"
-                Padding="16,0">
+        <Border
+            Grid.Row="0"
+            Background="{DynamicResource Bg1Brush}"
+            BorderBrush="{DynamicResource Bg3Brush}"
+            BorderThickness="0,0,0,1"
+            Padding="16,0"
+        >
             <Grid ColumnDefinitions="*,Auto,180">
                 <TextBlock Classes="h1" Text="{Binding Title}" VerticalAlignment="Center" />
-                <Button Grid.Column="1" Classes="ghost"
-                        Content="Refresh"
-                        Margin="0,0,12,0"
-                        Command="{Binding RefreshCommand}" />
-                <TextBox Grid.Column="2"
-                         Classes="filterSearch"
-                         Text="{Binding SearchText, Mode=TwoWay}"
-                         PlaceholderText="Search models…"
-                         Background="{DynamicResource Bg0Brush}"
-                         BorderBrush="{DynamicResource Bg3Brush}"
-                         BorderThickness="1"
-                         CornerRadius="6"
-                         Padding="8,0"
-                         FontSize="12"
-                         VerticalAlignment="Center"
-                         VerticalContentAlignment="Center"
-                         Height="30" />
+                <Button
+                    Grid.Column="1"
+                    Classes="ghost"
+                    Content="Refresh"
+                    Margin="0,0,12,0"
+                    Command="{Binding RefreshCommand}"
+                />
+                <TextBox
+                    Grid.Column="2"
+                    Classes="filterSearch"
+                    Text="{Binding SearchText, Mode=TwoWay}"
+                    PlaceholderText="Search models…"
+                    Background="{DynamicResource Bg0Brush}"
+                    BorderBrush="{DynamicResource Bg3Brush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="8,0"
+                    FontSize="12"
+                    VerticalAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Height="30"
+                />
             </Grid>
         </Border>
 
         <!-- ===== Filter pills ===== -->
-        <Border Grid.Row="1"
-                Background="{DynamicResource Bg1Brush}"
-                BorderBrush="{DynamicResource Bg3Brush}"
-                BorderThickness="0,0,0,1">
-            <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                          VerticalScrollBarVisibility="Disabled">
+        <Border
+            Grid.Row="1"
+            Background="{DynamicResource Bg1Brush}"
+            BorderBrush="{DynamicResource Bg3Brush}"
+            BorderThickness="0,0,0,1"
+        >
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Auto"
+                VerticalScrollBarVisibility="Disabled"
+            >
                 <StackPanel Orientation="Horizontal" Spacing="6" Margin="16,8,16,8">
                     <!-- Stem filters -->
-                    <Button Classes="filterPill" Classes.active="{Binding IsFilterAll}"
-                            Command="{Binding SetStemFilterCommand}" CommandParameter=""
-                            Content="All" />
-                    <Button Classes="filterPill" Classes.active="{Binding IsFilterVocals}"
-                            Command="{Binding SetStemFilterCommand}" CommandParameter="vocals"
-                            Content="Vocals" />
-                    <Button Classes="filterPill" Classes.active="{Binding IsFilterInstrumental}"
-                            Command="{Binding SetStemFilterCommand}" CommandParameter="instrumental"
-                            Content="Instrumental" />
-                    <Button Classes="filterPill" Classes.active="{Binding IsFilterDrums}"
-                            Command="{Binding SetStemFilterCommand}" CommandParameter="drums"
-                            Content="Drums" />
-                    <Button Classes="filterPill" Classes.active="{Binding IsFilterBass}"
-                            Command="{Binding SetStemFilterCommand}" CommandParameter="bass"
-                            Content="Bass" />
-                    <Button Classes="filterPill" Classes.active="{Binding IsFilterOther}"
-                            Command="{Binding SetStemFilterCommand}" CommandParameter="other"
-                            Content="Other" />
+                    <Button
+                        Classes="filterPill"
+                        Classes.active="{Binding IsFilterAll}"
+                        Command="{Binding SetStemFilterCommand}"
+                        CommandParameter=""
+                        Content="All"
+                    />
+                    <Button
+                        Classes="filterPill"
+                        Classes.active="{Binding IsFilterVocals}"
+                        Command="{Binding SetStemFilterCommand}"
+                        CommandParameter="vocals"
+                        Content="Vocals"
+                    />
+                    <Button
+                        Classes="filterPill"
+                        Classes.active="{Binding IsFilterInstrumental}"
+                        Command="{Binding SetStemFilterCommand}"
+                        CommandParameter="instrumental"
+                        Content="Instrumental"
+                    />
+                    <Button
+                        Classes="filterPill"
+                        Classes.active="{Binding IsFilterDrums}"
+                        Command="{Binding SetStemFilterCommand}"
+                        CommandParameter="drums"
+                        Content="Drums"
+                    />
+                    <Button
+                        Classes="filterPill"
+                        Classes.active="{Binding IsFilterBass}"
+                        Command="{Binding SetStemFilterCommand}"
+                        CommandParameter="bass"
+                        Content="Bass"
+                    />
+                    <Button
+                        Classes="filterPill"
+                        Classes.active="{Binding IsFilterOther}"
+                        Command="{Binding SetStemFilterCommand}"
+                        CommandParameter="other"
+                        Content="Other"
+                    />
                     <!-- Divider -->
-                    <Border Width="1" Height="16" Background="{DynamicResource Bg3Brush}"
-                            VerticalAlignment="Center" Margin="4,0" />
+                    <Border
+                        Width="1"
+                        Height="16"
+                        Background="{DynamicResource Bg3Brush}"
+                        VerticalAlignment="Center"
+                        Margin="4,0"
+                    />
                     <!-- Local-only toggle -->
-                    <Button Classes="filterPill" Classes.active="{Binding ShowLocalOnly}"
-                            Command="{Binding ToggleLocalOnlyCommand}"
-                            Content="Local only" />
+                    <Button
+                        Classes="filterPill"
+                        Classes.active="{Binding ShowLocalOnly}"
+                        Command="{Binding ToggleLocalOnlyCommand}"
+                        Content="Local only"
+                    />
                 </StackPanel>
             </ScrollViewer>
         </Border>
 
         <!-- ===== Column headers + model list ===== -->
         <Grid Grid.Row="2" RowDefinitions="Auto,*">
-
             <!-- Column headers (only when list is visible) -->
-            <Border Grid.Row="0"
-                    IsVisible="{Binding HasModels}"
-                    Background="{DynamicResource Bg1Brush}"
-                    BorderBrush="{DynamicResource Bg3Brush}"
-                    BorderThickness="0,0,0,1"
-                    Padding="16,6">
+            <Border
+                Grid.Row="0"
+                IsVisible="{Binding HasModels}"
+                Background="{DynamicResource Bg1Brush}"
+                BorderBrush="{DynamicResource Bg3Brush}"
+                BorderThickness="0,0,0,1"
+                Padding="16,6"
+            >
                 <!-- Cols: checkbox | name | arch | stems | status | size | actions -->
                 <Grid ColumnDefinitions="34,*,72,200,72,76,72,34">
                     <TextBlock Grid.Column="1" Classes="colHeader" Text="NAME" />
@@ -222,258 +266,408 @@
 
             <!-- Content area -->
             <Panel Grid.Row="1">
-
                 <!-- Loading -->
-                <StackPanel IsVisible="{Binding IsLoading}"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
-                    <ProgressBar IsIndeterminate="True" Width="200" Height="2"
-                                 Background="Transparent" />
-                    <TextBlock Text="Loading model catalog…"
-                               FontSize="12"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               HorizontalAlignment="Center" />
+                <StackPanel
+                    IsVisible="{Binding IsLoading}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="12"
+                >
+                    <ProgressBar
+                        IsIndeterminate="True"
+                        Width="200"
+                        Height="2"
+                        Background="Transparent"
+                    />
+                    <TextBlock
+                        Text="Loading model catalog…"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
+                        HorizontalAlignment="Center"
+                    />
                 </StackPanel>
 
                 <!-- Error -->
-                <StackPanel IsVisible="{Binding HasError}"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
-                    <TextBlock Text="⚠ Could not load models"
-                               FontSize="13" FontWeight="SemiBold"
-                               Foreground="{DynamicResource ErrorBrush}"
-                               HorizontalAlignment="Center" />
-                    <TextBlock Text="{Binding ErrorText}"
-                               FontSize="11"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               HorizontalAlignment="Center"
-                               TextWrapping="Wrap"
-                               MaxWidth="380"
-                               TextAlignment="Center" />
-                    <Button Classes="ghost" Content="Retry"
-                            HorizontalAlignment="Center"
-                            Command="{Binding RefreshCommand}" />
+                <StackPanel
+                    IsVisible="{Binding HasError}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8"
+                >
+                    <TextBlock
+                        Text="⚠ Could not load models"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource ErrorBrush}"
+                        HorizontalAlignment="Center"
+                    />
+                    <TextBlock
+                        Text="{Binding ErrorText}"
+                        FontSize="11"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
+                        HorizontalAlignment="Center"
+                        TextWrapping="Wrap"
+                        MaxWidth="380"
+                        TextAlignment="Center"
+                    />
+                    <Button
+                        Classes="ghost"
+                        Content="Retry"
+                        HorizontalAlignment="Center"
+                        Command="{Binding RefreshCommand}"
+                    />
                 </StackPanel>
 
                 <!-- Empty (no results after filter) -->
-                <TextBlock IsVisible="{Binding IsEmpty}"
-                           Text="No models match the current filter."
-                           FontSize="12"
-                           Foreground="{DynamicResource TextPlaceholderBrush}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock
+                    IsVisible="{Binding IsEmpty}"
+                    Text="No models match the current filter."
+                    FontSize="12"
+                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                />
 
                 <!-- Model list -->
-                <ScrollViewer IsVisible="{Binding HasModels}"
-                              HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer
+                    IsVisible="{Binding HasModels}"
+                    HorizontalScrollBarVisibility="Disabled"
+                >
                     <ItemsControl ItemsSource="{Binding Models}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:ModelItemViewModel">
                                 <StackPanel>
-                                    <Border Classes="tableRow"
-                                            Classes.checked="{Binding IsChecked}"
-                                            Padding="16,0">
+                                    <Border
+                                        Classes="tableRow"
+                                        Classes.checked="{Binding IsChecked}"
+                                        Padding="16,0"
+                                    >
                                         <!-- Cols: checkbox | name | arch | stems | status | size | actions -->
-                                        <Grid ColumnDefinitions="34,*,72,200,72,76,72,34"
-                                              MinHeight="38">
-
+                                        <Grid
+                                            ColumnDefinitions="34,*,72,200,72,76,72,34"
+                                            MinHeight="38"
+                                        >
                                             <!-- Checkbox -->
-                                            <CheckBox Grid.Column="0"
-                                                      IsChecked="{Binding IsChecked, Mode=TwoWay}"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center" />
+                                            <CheckBox
+                                                Grid.Column="0"
+                                                IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                            />
 
                                             <!-- Name -->
-                                            <TextBlock Grid.Column="1"
-                                                       Text="{Binding FriendlyName}"
-                                                       ToolTip.Tip="{Binding FriendlyName}"
-                                                       FontSize="12"
-                                                       FontWeight="Medium"
-                                                       Foreground="{DynamicResource TextPrimaryBrush}"
-                                                       VerticalAlignment="Center"
-                                                       Margin="0,0,8,0"
-                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Text="{Binding FriendlyName}"
+                                                ToolTip.Tip="{Binding FriendlyName}"
+                                                FontSize="12"
+                                                FontWeight="Medium"
+                                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,8,0"
+                                                TextTrimming="CharacterEllipsis"
+                                            />
 
                                             <!-- Architecture -->
-                                            <TextBlock Grid.Column="2"
-                                                       Text="{Binding Architecture}"
-                                                       Classes="mono"
-                                                       FontSize="10"
-                                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                                       VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Grid.Column="2"
+                                                Text="{Binding Architecture}"
+                                                Classes="mono"
+                                                FontSize="10"
+                                                Foreground="{DynamicResource TextSecondaryBrush}"
+                                                VerticalAlignment="Center"
+                                            />
 
                                             <!-- Stems + SDR -->
                                             <!-- A Grid, not a horizontal StackPanel: a StackPanel gives the
                                                  text unlimited width, so it would never trim. -->
-                                            <Grid Grid.Column="3"
-                                                  ColumnDefinitions="*,Auto"
-                                                  VerticalAlignment="Center"
-                                                  Margin="0,0,8,0">
-                                                <TextBlock Text="{Binding StemNames}"
-                                                           ToolTip.Tip="{Binding StemNames}"
-                                                           FontSize="11"
-                                                           Foreground="{DynamicResource TextSecondaryBrush}"
-                                                           VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis" />
+                                            <Grid
+                                                Grid.Column="3"
+                                                ColumnDefinitions="*,Auto"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,8,0"
+                                            >
+                                                <TextBlock
+                                                    Text="{Binding StemNames}"
+                                                    ToolTip.Tip="{Binding StemNames}"
+                                                    FontSize="11"
+                                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                                    VerticalAlignment="Center"
+                                                    TextTrimming="CharacterEllipsis"
+                                                />
                                                 <!-- Marks stems guessed from the architecture or
                                                      filename, not read from the benchmark or the
                                                      model's config. Advisory only. -->
-                                                <Border Grid.Column="1"
-                                                        Margin="6,0,0,0"
-                                                        IsVisible="{Binding StemsAreInferred}"
-                                                        Background="{DynamicResource Bg2Brush}"
-                                                        CornerRadius="3"
-                                                        Padding="4,1"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Text="inferred"
-                                                               FontSize="9"
-                                                               Foreground="{DynamicResource TextPlaceholderBrush}"
-                                                               ToolTip.Tip="Stems resolved without running the model. Advisory; audio-separator decides the actual output." />
+                                                <Border
+                                                    Grid.Column="1"
+                                                    Margin="6,0,0,0"
+                                                    IsVisible="{Binding StemsAreInferred}"
+                                                    Background="{DynamicResource Bg2Brush}"
+                                                    CornerRadius="3"
+                                                    Padding="4,1"
+                                                    VerticalAlignment="Center"
+                                                >
+                                                    <TextBlock
+                                                        Text="inferred"
+                                                        FontSize="9"
+                                                        Foreground="{DynamicResource TextPlaceholderBrush}"
+                                                        ToolTip.Tip="Stems resolved without running the model. Advisory; audio-separator decides the actual output."
+                                                    />
                                                 </Border>
                                             </Grid>
 
                                             <!-- Local badge -->
-                                            <Border Grid.Column="4"
-                                                    Classes="localBadge"
-                                                    IsVisible="{Binding IsLocal}">
-                                                <TextBlock Text="Local"
-                                                           FontSize="10"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource AccentBrush}" />
+                                            <Border
+                                                Grid.Column="4"
+                                                Classes="localBadge"
+                                                IsVisible="{Binding IsLocal}"
+                                            >
+                                                <TextBlock
+                                                    Text="Local"
+                                                    FontSize="10"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource AccentBrush}"
+                                                />
                                             </Border>
 
                                             <!-- File size -->
-                                            <TextBlock Grid.Column="5"
-                                                       Text="{Binding FileSizeDisplay}"
-                                                       Classes="mono"
-                                                       FontSize="10"
-                                                       Foreground="{DynamicResource TextPlaceholderBrush}"
-                                                       VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Grid.Column="5"
+                                                Text="{Binding FileSizeDisplay}"
+                                                Classes="mono"
+                                                FontSize="10"
+                                                Foreground="{DynamicResource TextPlaceholderBrush}"
+                                                VerticalAlignment="Center"
+                                            />
 
                                             <!-- Delete -->
-                                            <Button Grid.Column="6"
-                                                    Classes="deleteBtn"
-                                                    Content="Delete"
-                                                    IsVisible="{Binding IsLocal}"
-                                                    VerticalAlignment="Center"
-                                                    Command="{Binding $parent[ItemsControl].((vm:ModelsViewModel)DataContext).DeleteModelCommand}"
-                                                    CommandParameter="{Binding}" />
+                                            <Button
+                                                Grid.Column="6"
+                                                Classes="deleteBtn"
+                                                Content="Delete"
+                                                IsVisible="{Binding IsLocal}"
+                                                VerticalAlignment="Center"
+                                                Command="{Binding $parent[ItemsControl].((vm:ModelsViewModel)DataContext).DeleteModelCommand}"
+                                                CommandParameter="{Binding}"
+                                            />
 
                                             <!-- Details flyout (issue #92): a Flyout, not a tooltip, so its links can be clicked. -->
-                                            <Button Grid.Column="7"
-                                                    Classes="ghost"
-                                                    Content="ⓘ"
-                                                    Padding="6,2"
-                                                    HorizontalAlignment="Right"
-                                                    VerticalAlignment="Center"
-                                                    ToolTip.Tip="Model details">
+                                            <Button
+                                                Grid.Column="7"
+                                                Classes="ghost"
+                                                Content="ⓘ"
+                                                Padding="6,2"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                ToolTip.Tip="Model details"
+                                            >
                                                 <Button.Flyout>
                                                     <Flyout Placement="LeftEdgeAlignedTop">
-                                                        <ScrollViewer MaxHeight="460" Width="420"
-                                                                      HorizontalScrollBarVisibility="Disabled">
-                                                            <StackPanel Spacing="4" Margin="0,0,12,0"
-                                                                        x:DataType="vm:ModelItemViewModel">
-                                                                <TextBlock Text="{Binding FriendlyName}"
-                                                                           FontSize="13" FontWeight="SemiBold"
-                                                                           TextWrapping="Wrap" />
+                                                        <ScrollViewer
+                                                            MaxHeight="460"
+                                                            Width="420"
+                                                            HorizontalScrollBarVisibility="Disabled"
+                                                        >
+                                                            <StackPanel
+                                                                Spacing="4"
+                                                                Margin="0,0,12,0"
+                                                                x:DataType="vm:ModelItemViewModel"
+                                                            >
+                                                                <TextBlock
+                                                                    Text="{Binding FriendlyName}"
+                                                                    FontSize="13"
+                                                                    FontWeight="SemiBold"
+                                                                    TextWrapping="Wrap"
+                                                                />
 
                                                                 <!-- Hand-written note, only for models that have one. -->
-                                                                <StackPanel Spacing="4" IsVisible="{Binding Details.HasNote}">
-                                                                    <TextBlock Text="{Binding Details.Note.Summary}"
-                                                                               FontSize="12" TextWrapping="Wrap"
-                                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                                <StackPanel
+                                                                    Spacing="4"
+                                                                    IsVisible="{Binding Details.HasNote}"
+                                                                >
+                                                                    <TextBlock
+                                                                        Text="{Binding Details.Note.Summary}"
+                                                                        FontSize="12"
+                                                                        TextWrapping="Wrap"
+                                                                        Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                    />
                                                                     <ItemsControl ItemsSource="{Binding Details.NoteLinks}">
                                                                         <ItemsControl.ItemTemplate>
                                                                             <DataTemplate x:DataType="cat:ModelNoteLink">
-                                                                                <Button Classes="ghost" Padding="4,1"
-                                                                                        HorizontalAlignment="Left"
-                                                                                        Content="{Binding Label}"
-                                                                                        Tag="{Binding Url}"
-                                                                                        Click="OnLinkClick" />
+                                                                                <Button
+                                                                                    Classes="ghost"
+                                                                                    Padding="4,1"
+                                                                                    HorizontalAlignment="Left"
+                                                                                    Content="{Binding Label}"
+                                                                                    Tag="{Binding Url}"
+                                                                                    Click="OnLinkClick"
+                                                                                />
                                                                             </DataTemplate>
                                                                         </ItemsControl.ItemTemplate>
                                                                     </ItemsControl>
                                                                 </StackPanel>
 
-                                                                <TextBlock Classes="colHeader" Text="FILE" Margin="0,6,0,0" />
-                                                                <TextBlock Text="{Binding Details.Filename}" Classes="mono" FontSize="11"
-                                                                           TextWrapping="Wrap" />
-                                                                <TextBlock Text="{Binding Details.Architecture, StringFormat='Architecture: {0}'}"
-                                                                           FontSize="11"
-                                                                           Foreground="{DynamicResource TextSecondaryBrush}" />
-                                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                                    <TextBlock Text="Downloads from" FontSize="11" VerticalAlignment="Center"
-                                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                                                                    <Button Classes="ghost" Padding="4,1"
-                                                                            Content="{Binding Details.Source.Label}"
-                                                                            Tag="{Binding Details.Source.Url}"
-                                                                            Click="OnLinkClick" />
+                                                                <TextBlock
+                                                                    Classes="colHeader"
+                                                                    Text="FILE"
+                                                                    Margin="0,6,0,0"
+                                                                />
+                                                                <TextBlock
+                                                                    Text="{Binding Details.Filename}"
+                                                                    Classes="mono"
+                                                                    FontSize="11"
+                                                                    TextWrapping="Wrap"
+                                                                />
+                                                                <TextBlock
+                                                                    Text="{Binding Details.Architecture, StringFormat='Architecture: {0}'}"
+                                                                    FontSize="11"
+                                                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                />
+                                                                <StackPanel
+                                                                    Orientation="Horizontal"
+                                                                    Spacing="4"
+                                                                >
+                                                                    <TextBlock
+                                                                        Text="Downloads from"
+                                                                        FontSize="11"
+                                                                        VerticalAlignment="Center"
+                                                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                    />
+                                                                    <Button
+                                                                        Classes="ghost"
+                                                                        Padding="4,1"
+                                                                        Content="{Binding Details.Source.Label}"
+                                                                        Tag="{Binding Details.Source.Url}"
+                                                                        Click="OnLinkClick"
+                                                                    />
                                                                 </StackPanel>
-                                                                <TextBlock Text="{Binding FileSizeDisplay, StringFormat='Size on disk: {0}'}"
-                                                                           IsVisible="{Binding IsLocal}" FontSize="11"
-                                                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                                <TextBlock
+                                                                    Text="{Binding FileSizeDisplay, StringFormat='Size on disk: {0}'}"
+                                                                    IsVisible="{Binding IsLocal}"
+                                                                    FontSize="11"
+                                                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                />
 
-                                                                <StackPanel Spacing="2" IsVisible="{Binding Details.HasStems}">
-                                                                    <TextBlock Classes="colHeader" Text="STEMS (SDR)" Margin="0,6,0,0" />
+                                                                <StackPanel
+                                                                    Spacing="2"
+                                                                    IsVisible="{Binding Details.HasStems}"
+                                                                >
+                                                                    <TextBlock
+                                                                        Classes="colHeader"
+                                                                        Text="STEMS (SDR)"
+                                                                        Margin="0,6,0,0"
+                                                                    />
                                                                     <ItemsControl ItemsSource="{Binding Details.Stems}">
                                                                         <ItemsControl.ItemTemplate>
                                                                             <DataTemplate x:DataType="vm:StemDetail">
-                                                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                                    <TextBlock Text="{Binding Name}" FontSize="11" MinWidth="110"
-                                                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                                                    <TextBlock Text="{Binding Sdr}" Classes="mono" FontSize="11"
-                                                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                                                                                    <TextBlock Text="target" FontSize="10" IsVisible="{Binding IsTarget}"
-                                                                                               Foreground="{DynamicResource AccentBrush}" />
+                                                                                <StackPanel
+                                                                                    Orientation="Horizontal"
+                                                                                    Spacing="8"
+                                                                                >
+                                                                                    <TextBlock
+                                                                                        Text="{Binding Name}"
+                                                                                        FontSize="11"
+                                                                                        MinWidth="110"
+                                                                                        Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                                    />
+                                                                                    <TextBlock
+                                                                                        Text="{Binding Sdr}"
+                                                                                        Classes="mono"
+                                                                                        FontSize="11"
+                                                                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                                    />
+                                                                                    <TextBlock
+                                                                                        Text="target"
+                                                                                        FontSize="10"
+                                                                                        IsVisible="{Binding IsTarget}"
+                                                                                        Foreground="{DynamicResource AccentBrush}"
+                                                                                    />
                                                                                 </StackPanel>
                                                                             </DataTemplate>
                                                                         </ItemsControl.ItemTemplate>
                                                                     </ItemsControl>
                                                                 </StackPanel>
 
-                                                                <StackPanel Spacing="2" IsVisible="{Binding Details.Speed, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                                    <TextBlock Classes="colHeader" Text="SPEED" Margin="0,6,0,0" />
-                                                                    <TextBlock Text="{Binding Details.Speed}" FontSize="11" TextWrapping="Wrap"
-                                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                                <StackPanel
+                                                                    Spacing="2"
+                                                                    IsVisible="{Binding Details.Speed, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                >
+                                                                    <TextBlock
+                                                                        Classes="colHeader"
+                                                                        Text="SPEED"
+                                                                        Margin="0,6,0,0"
+                                                                    />
+                                                                    <TextBlock
+                                                                        Text="{Binding Details.Speed}"
+                                                                        FontSize="11"
+                                                                        TextWrapping="Wrap"
+                                                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                    />
                                                                 </StackPanel>
 
-                                                                <StackPanel Spacing="2" IsVisible="{Binding Details.Training, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                                    <TextBlock Classes="colHeader" Text="FROM THE FILENAME" Margin="0,6,0,0" />
-                                                                    <TextBlock Text="{Binding Details.Training}" FontSize="11" TextWrapping="Wrap"
-                                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                                <StackPanel
+                                                                    Spacing="2"
+                                                                    IsVisible="{Binding Details.Training, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                >
+                                                                    <TextBlock
+                                                                        Classes="colHeader"
+                                                                        Text="FROM THE FILENAME"
+                                                                        Margin="0,6,0,0"
+                                                                    />
+                                                                    <TextBlock
+                                                                        Text="{Binding Details.Training}"
+                                                                        FontSize="11"
+                                                                        TextWrapping="Wrap"
+                                                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                    />
                                                                 </StackPanel>
 
-                                                                <StackPanel Spacing="2" IsVisible="{Binding Details.PresetsText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                                    <TextBlock Classes="colHeader" Text="USED BY PRESETS" Margin="0,6,0,0" />
-                                                                    <TextBlock Text="{Binding Details.PresetsText}" FontSize="11" TextWrapping="Wrap"
-                                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                                <StackPanel
+                                                                    Spacing="2"
+                                                                    IsVisible="{Binding Details.PresetsText, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                >
+                                                                    <TextBlock
+                                                                        Classes="colHeader"
+                                                                        Text="USED BY PRESETS"
+                                                                        Margin="0,6,0,0"
+                                                                    />
+                                                                    <TextBlock
+                                                                        Text="{Binding Details.PresetsText}"
+                                                                        FontSize="11"
+                                                                        TextWrapping="Wrap"
+                                                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                    />
                                                                 </StackPanel>
                                                             </StackPanel>
                                                         </ScrollViewer>
                                                     </Flyout>
                                                 </Button.Flyout>
                                             </Button>
-
                                         </Grid>
                                     </Border>
-                                    <Border Height="1"
-                                            Background="{DynamicResource Bg2Brush}"
-                                            Margin="16,0" />
+                                    <Border
+                                        Height="1"
+                                        Background="{DynamicResource Bg2Brush}"
+                                        Margin="16,0"
+                                    />
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
-
             </Panel>
         </Grid>
 
         <!-- ===== Create preset panel (visible when models are checked) ===== -->
-        <Border Grid.Row="3"
-                IsVisible="{Binding HasChecked}"
-                Background="{DynamicResource Bg1Brush}"
-                BorderBrush="{DynamicResource Bg3Brush}"
-                BorderThickness="0,1,0,0"
-                Padding="20,14">
+        <Border
+            Grid.Row="3"
+            IsVisible="{Binding HasChecked}"
+            Background="{DynamicResource Bg1Brush}"
+            BorderBrush="{DynamicResource Bg3Brush}"
+            BorderThickness="0,1,0,0"
+            Padding="20,14"
+        >
             <Grid RowDefinitions="Auto,10,Auto,Auto,Auto">
-
                 <!-- ===== Selection summary (issue #79) =====
                      One chip per model rather than a comma-joined run of names: model filenames
                      carry underscores, colons, dashes and version fragments, so a comma cannot be
@@ -481,16 +675,21 @@
                      flow onto further lines instead of running off the edge of the window, and the
                      ScrollViewer caps how much of the panel a large selection can claim. -->
                 <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
-                    <TextBlock Grid.Column="0"
-                               Text="{Binding CheckedCountLabel, StringFormat='{}{0} selected:'}"
-                               FontSize="11" FontWeight="SemiBold"
-                               Foreground="{DynamicResource AccentBrush}"
-                               VerticalAlignment="Top"
-                               Margin="0,2,6,0" />
-                    <ScrollViewer Grid.Column="1"
-                                  MaxHeight="52"
-                                  VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock
+                        Grid.Column="0"
+                        Text="{Binding CheckedCountLabel, StringFormat='{}{0} selected:'}"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource AccentBrush}"
+                        VerticalAlignment="Top"
+                        Margin="0,2,6,0"
+                    />
+                    <ScrollViewer
+                        Grid.Column="1"
+                        MaxHeight="52"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled"
+                    >
                         <ItemsControl ItemsSource="{Binding CheckedModelNames}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -499,15 +698,19 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Border Background="{DynamicResource Bg2Brush}"
-                                            BorderBrush="{DynamicResource Bg3Brush}"
-                                            BorderThickness="1"
-                                            CornerRadius="3"
-                                            Padding="6,1"
-                                            Margin="0,0,4,4">
-                                        <TextBlock Text="{Binding}"
-                                                   FontSize="10"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Border
+                                        Background="{DynamicResource Bg2Brush}"
+                                        BorderBrush="{DynamicResource Bg3Brush}"
+                                        BorderThickness="1"
+                                        CornerRadius="3"
+                                        Padding="6,1"
+                                        Margin="0,0,4,4"
+                                    >
+                                        <TextBlock
+                                            Text="{Binding}"
+                                            FontSize="10"
+                                            Foreground="{DynamicResource TextSecondaryBrush}"
+                                        />
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -519,19 +722,26 @@
                      Advisory: audio-separator averages stem names emitted by 2+ models and passes
                      through names emitted by a single model. Shown from the first checked model,
                      because what one model produces is what informs adding a second. -->
-                <StackPanel Grid.Row="2"
-                            IsVisible="{Binding ShowOverlapGuidance}"
-                            Spacing="6"
-                            Margin="0,0,0,10">
-
+                <StackPanel
+                    Grid.Row="2"
+                    IsVisible="{Binding ShowOverlapGuidance}"
+                    Spacing="6"
+                    Margin="0,0,0,10"
+                >
                     <!-- Averaged (blended) stems -->
-                    <StackPanel Orientation="Horizontal" Spacing="6"
-                                IsVisible="{Binding HasAveragedStems}">
-                        <TextBlock Text="Blended:"
-                                   FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center"
-                                   ToolTip.Tip="Stem names produced by two or more selected models are averaged together." />
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="6"
+                        IsVisible="{Binding HasAveragedStems}"
+                    >
+                        <TextBlock
+                            Text="Blended:"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            VerticalAlignment="Center"
+                            ToolTip.Tip="Stem names produced by two or more selected models are averaged together."
+                        />
                         <ItemsControl ItemsSource="{Binding AveragedStems}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -540,15 +750,19 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:StemOverlap">
-                                    <Border Background="{DynamicResource AccentDimBgBrush}"
-                                            BorderBrush="{DynamicResource AccentBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="3"
-                                            Padding="6,1"
-                                            Margin="0,0,6,0">
-                                        <TextBlock Text="{Binding AveragedDisplay}"
-                                                   FontSize="10"
-                                                   Foreground="{DynamicResource AccentBrush}" />
+                                    <Border
+                                        Background="{DynamicResource AccentDimBgBrush}"
+                                        BorderBrush="{DynamicResource AccentBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="3"
+                                        Padding="6,1"
+                                        Margin="0,0,6,0"
+                                    >
+                                        <TextBlock
+                                            Text="{Binding AveragedDisplay}"
+                                            FontSize="10"
+                                            Foreground="{DynamicResource AccentBrush}"
+                                        />
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -556,13 +770,19 @@
                     </StackPanel>
 
                     <!-- Passthrough stems -->
-                    <StackPanel Orientation="Horizontal" Spacing="6"
-                                IsVisible="{Binding HasPassthroughStems}">
-                        <TextBlock Text="Passed through:"
-                                   FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center"
-                                   ToolTip.Tip="Stem names produced by only one selected model. They are written unchanged rather than averaged, which is what every stem does until a second model produces the same name." />
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="6"
+                        IsVisible="{Binding HasPassthroughStems}"
+                    >
+                        <TextBlock
+                            Text="Passed through:"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            VerticalAlignment="Center"
+                            ToolTip.Tip="Stem names produced by only one selected model. They are written unchanged rather than averaged, which is what every stem does until a second model produces the same name."
+                        />
                         <!-- Bordered and in secondary text, not the placeholder grey it used to
                              carry: these stems are kept and written, and a faded chip read as
                              unselected or disabled. Blended and passed-through are two kinds of
@@ -575,15 +795,19 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:StemOverlap">
-                                    <Border Background="{DynamicResource Bg2Brush}"
-                                            BorderBrush="{DynamicResource Bg3Brush}"
-                                            BorderThickness="1"
-                                            CornerRadius="3"
-                                            Padding="6,1"
-                                            Margin="0,0,6,0">
-                                        <TextBlock Text="{Binding Name}"
-                                                   FontSize="10"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Border
+                                        Background="{DynamicResource Bg2Brush}"
+                                        BorderBrush="{DynamicResource Bg3Brush}"
+                                        BorderThickness="1"
+                                        CornerRadius="3"
+                                        Padding="6,1"
+                                        Margin="0,0,6,0"
+                                    >
+                                        <TextBlock
+                                            Text="{Binding Name}"
+                                            FontSize="10"
+                                            Foreground="{DynamicResource TextSecondaryBrush}"
+                                        />
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -591,22 +815,31 @@
                     </StackPanel>
 
                     <!-- Unknown-stem models: surfaced, not counted -->
-                    <TextBlock Text="{Binding UnknownStemModelsLabel}"
-                               IsVisible="{Binding HasUnknownStemModels}"
-                               FontSize="10"
-                               FontStyle="Italic"
-                               Foreground="{DynamicResource TextPlaceholderBrush}"
-                               TextWrapping="Wrap"
-                               ToolTip.Tip="StemForge could not resolve these models' output stems, so they are not counted in the blending guidance above. audio-separator still runs them normally." />
+                    <TextBlock
+                        Text="{Binding UnknownStemModelsLabel}"
+                        IsVisible="{Binding HasUnknownStemModels}"
+                        FontSize="10"
+                        FontStyle="Italic"
+                        Foreground="{DynamicResource TextPlaceholderBrush}"
+                        TextWrapping="Wrap"
+                        ToolTip.Tip="StemForge could not resolve these models' output stems, so they are not counted in the blending guidance above. audio-separator still runs them normally."
+                    />
                 </StackPanel>
 
                 <!-- Keep set (issue #68): shown only when every checked model's stems are known with
                      confidence; otherwise the preset keeps everything and a note says why. -->
-                <StackPanel Grid.Row="3" Margin="0,0,0,10" Spacing="6"
-                            IsVisible="{Binding HasStemPicker}">
-                    <TextBlock Text="Keep these stems (untick to discard after the run):"
-                               FontSize="11" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                <StackPanel
+                    Grid.Row="3"
+                    Margin="0,0,0,10"
+                    Spacing="6"
+                    IsVisible="{Binding HasStemPicker}"
+                >
+                    <TextBlock
+                        Text="Keep these stems (untick to discard after the run):"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
+                    />
                     <ItemsControl ItemsSource="{Binding StemChoices}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -615,54 +848,64 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:StemChoice">
-                                <CheckBox Content="{Binding Name}"
-                                          IsChecked="{Binding IsKept, Mode=TwoWay}"
-                                          FontSize="12"
-                                          Margin="0,0,12,0" />
+                                <CheckBox
+                                    Content="{Binding Name}"
+                                    IsChecked="{Binding IsKept, Mode=TwoWay}"
+                                    FontSize="12"
+                                    Margin="0,0,12,0"
+                                />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-                <TextBlock Grid.Row="3" Margin="0,0,0,10"
-                           Text="{Binding KeepSetNote}"
-                           IsVisible="{Binding HasKeepSetNote}"
-                           FontSize="10" FontStyle="Italic" TextWrapping="Wrap"
-                           Foreground="{DynamicResource TextPlaceholderBrush}" />
+                <TextBlock
+                    Grid.Row="3"
+                    Margin="0,0,0,10"
+                    Text="{Binding KeepSetNote}"
+                    IsVisible="{Binding HasKeepSetNote}"
+                    FontSize="10"
+                    FontStyle="Italic"
+                    TextWrapping="Wrap"
+                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                />
 
                 <!-- Create-preset form -->
                 <Grid Grid.Row="4" ColumnDefinitions="*,12,Auto,12,Auto">
-
                     <!-- Name input -->
                     <Border Grid.Column="0" Classes="presetInput">
-                        <TextBox Text="{Binding NewPresetName, Mode=TwoWay}"
-                                 PlaceholderText="Preset name…" />
+                        <TextBox
+                            Text="{Binding NewPresetName, Mode=TwoWay}"
+                            PlaceholderText="Preset name…"
+                        />
                     </Border>
 
                     <!-- Ensemble algorithm picker (2+ models) -->
-                    <ComboBox Grid.Column="2"
-                              IsVisible="{Binding IsMultiModel}"
-                              ItemsSource="{Binding EnsembleAlgorithmOptions}"
-                              SelectedItem="{Binding EnsembleAlgorithm, Mode=TwoWay}"
-                              Height="34"
-                              MinWidth="140"
-                              VerticalContentAlignment="Center"
-                              FontSize="12">
+                    <ComboBox
+                        Grid.Column="2"
+                        IsVisible="{Binding IsMultiModel}"
+                        ItemsSource="{Binding EnsembleAlgorithmOptions}"
+                        SelectedItem="{Binding EnsembleAlgorithm, Mode=TwoWay}"
+                        Height="34"
+                        MinWidth="140"
+                        VerticalContentAlignment="Center"
+                        FontSize="12"
+                    >
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:EnsembleOption">
-                                <TextBlock Text="{Binding Label}"
-                                           ToolTip.Tip="{Binding Tip}" />
+                                <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Tip}" />
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
 
                     <!-- Save button -->
-                    <Button Grid.Column="4" Classes="accent"
-                            Content="Save as Preset"
-                            Command="{Binding SavePresetCommand}" />
-
+                    <Button
+                        Grid.Column="4"
+                        Classes="accent"
+                        Content="Save as Preset"
+                        Command="{Binding SavePresetCommand}"
+                    />
                 </Grid>
             </Grid>
         </Border>
-
     </Grid>
 </UserControl>

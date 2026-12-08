@@ -379,11 +379,8 @@ public sealed class YouTubeAudioService(
             throw new InvalidOperationException("yt-dlp metadata was not valid JSON.");
 
         return JsonSerializer.Deserialize(
-                raw[start..(end + 1)],
-                YtDlpJsonContext.Default.YtDlpVideoInfo
-            )
-            ?? throw new InvalidOperationException(
-                "yt-dlp metadata deserialization returned null."
-            );
+            raw[start..(end + 1)],
+            YtDlpJsonContext.Default.YtDlpVideoInfo
+        ) ?? throw new InvalidOperationException("yt-dlp metadata deserialization returned null.");
     }
 }

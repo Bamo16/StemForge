@@ -31,9 +31,8 @@ public sealed class FreshInstallTests(FreshInstallTests.Install install)
             .Services.GetRequiredService<SetupDetector>()
             .DetectAsync(BundledTools);
 
-        Assert.All(
-            states,
-            state => Assert.True(state.Found, $"{state.Name} not found after install")
+        Assert.All(states, state =>
+            Assert.True(state.Found, $"{state.Name} not found after install")
         );
     }
 

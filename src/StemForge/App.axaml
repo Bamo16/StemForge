@@ -1,11 +1,12 @@
-<Application xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="StemForge.App"
-             xmlns:local="using:StemForge"
-             RequestedThemeVariant="Dark">
-
+<Application
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="StemForge.App"
+    xmlns:local="using:StemForge"
+    RequestedThemeVariant="Dark"
+>
     <Application.DataTemplates>
-        <local:ViewLocator/>
+        <local:ViewLocator />
     </Application.DataTemplates>
 
     <Application.Resources>

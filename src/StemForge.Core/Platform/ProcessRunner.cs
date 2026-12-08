@@ -252,8 +252,7 @@ public sealed class ProcessRunner : IProcessRunner
         if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
             startInfo.KillOnParentExit = true;
 
-        using var p =
-            Process.Start(startInfo)
+        using var p = Process.Start(startInfo)
             ?? throw new InvalidOperationException($"Failed to start '{binaryName}'");
 
         // Kill the entire tree when the token fires; reads below complete once streams close.

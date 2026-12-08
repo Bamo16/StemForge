@@ -26,10 +26,7 @@ public sealed class StreamingBatchProgressTests : IDisposable
     }
 
     private static string[] Split(string text) =>
-        text.Split(
-            '\n',
-            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
-        );
+        text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private static string[] Lines(StringWriter w) => Split(w.ToString());
 
@@ -129,15 +126,12 @@ public sealed class StreamingBatchProgressTests : IDisposable
         var w = new StringWriter();
         var stream = new StreamingBatchProgress(w, TimeSpan.FromMilliseconds(40));
 
-        await stream.RunAsync(
-            1,
-            async () =>
-            {
-                using var input = (IDetailedInputProgress)stream.BeginInput(0, 1, "a");
-                input.Report(Update("loading_model", 5), 5);
-                await Task.Delay(300, TestContext.Current.CancellationToken);
-            }
-        );
+        await stream.RunAsync(1, async () =>
+        {
+            using var input = (IDetailedInputProgress)stream.BeginInput(0, 1, "a");
+            input.Report(Update("loading_model", 5), 5);
+            await Task.Delay(300, TestContext.Current.CancellationToken);
+        });
         stream.WriteResult("succeeded", 0, []);
         var count = Lines(w).Length;
         await Task.Delay(150, TestContext.Current.CancellationToken);
@@ -263,9 +257,6 @@ public sealed class StreamingBatchProgressTests : IDisposable
 
         Assert.Equal(1, exit);
         Assert.Contains("cannot be combined", stderr);
-        Assert.Equal(
-            "failed",
-            Parse(Split(stdout)[0]).GetProperty("status").GetString()
-        );
+        Assert.Equal("failed", Parse(Split(stdout)[0]).GetProperty("status").GetString());
     }
 }

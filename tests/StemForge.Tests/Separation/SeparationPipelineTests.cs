@@ -332,9 +332,8 @@ public sealed class SeparationPipelineTests : IDisposable
         // disambiguates the second run's collision with a deterministic " (2)" suffix.
         Assert.Contains(Path.Combine(_tempDir, "input (Vocals).flac"), outputs);
         Assert.Contains(Path.Combine(_tempDir, "input (Vocals) (2).flac"), outputs);
-        Assert.All(
-            outputs,
-            p => Assert.True(File.Exists(p), $"expected renamed output {p} to exist")
+        Assert.All(outputs, p =>
+            Assert.True(File.Exists(p), $"expected renamed output {p} to exist")
         );
     }
 
@@ -513,7 +512,14 @@ public sealed class SeparationPipelineTests : IDisposable
         {
             for (var c = 1; c <= 4; c++)
                 events.Add(new ProgressTick { Current = c * 25, Total = 100 });
-            events.Add(new ProgressTick { Current = 100, Total = 100, Final = true });
+            events.Add(
+                new ProgressTick
+                {
+                    Current = 100,
+                    Total = 100,
+                    Final = true,
+                }
+            );
         }
         _driver.EnqueueRun(SuccessResult(output), events);
 

@@ -14,15 +14,12 @@ public sealed class ModelNotesTests
         Assert.Matches(@"^[A-Za-z0-9][A-Za-z0-9_.\-]*\.(ckpt|onnx|yaml|pth)$", filename);
         Assert.False(string.IsNullOrWhiteSpace(note.Summary));
         Assert.NotEmpty(note.Links);
-        Assert.All(
-            note.Links,
-            link =>
-            {
-                Assert.False(string.IsNullOrWhiteSpace(link.Label));
-                Assert.True(Uri.TryCreate(link.Url, UriKind.Absolute, out var uri));
-                Assert.Equal(Uri.UriSchemeHttps, uri.Scheme);
-            }
-        );
+        Assert.All(note.Links, link =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(link.Label));
+            Assert.True(Uri.TryCreate(link.Url, UriKind.Absolute, out var uri));
+            Assert.Equal(Uri.UriSchemeHttps, uri.Scheme);
+        });
     }
 
     [Fact]
@@ -45,7 +42,10 @@ public sealed class ModelNotesTests
     [Fact]
     public void For_EveryBuiltInPresetModel_HasANote()
     {
-        var models = PresetCatalog.BuiltIn.SelectMany(preset => preset.Models ?? []).Distinct().ToList();
+        var models = PresetCatalog
+            .BuiltIn.SelectMany(preset => preset.Models ?? [])
+            .Distinct()
+            .ToList();
 
         Assert.NotEmpty(models);
         Assert.All(models, filename => Assert.NotNull(ModelNotes.For(filename)));

@@ -1,6 +1,7 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
     <!-- ====== Colors ====== -->
 
     <!-- Backgrounds -->
@@ -17,8 +18,10 @@
     <!-- Accent (amber) -->
     <Color x:Key="AccentColor">#d4703a</Color>
     <Color x:Key="AccentBrightColor">#e88040</Color>
-    <Color x:Key="AccentDimBgColor">#1AD4703A</Color> <!-- ~10% alpha -->
-    <Color x:Key="AccentMedBgColor">#4DD4703A</Color>  <!-- ~30% alpha -->
+    <Color x:Key="AccentDimBgColor">#1AD4703A</Color>
+    <!-- ~10% alpha -->
+    <Color x:Key="AccentMedBgColor">#4DD4703A</Color>
+    <!-- ~30% alpha -->
 
     <!-- Override Avalonia FluentTheme's system accent so all themed controls
     (CheckBox, TextBox focus ring, ComboBox highlight, etc.) use StemForge
@@ -33,7 +36,8 @@
 
     <!-- Status -->
     <Color x:Key="SuccessColor">#30d158</Color>
-    <Color x:Key="SuccessDimBgColor">#1F30D158</Color> <!-- ~12% alpha -->
+    <Color x:Key="SuccessDimBgColor">#1F30D158</Color>
+    <!-- ~12% alpha -->
     <Color x:Key="ErrorColor">#ff453a</Color>
     <Color x:Key="ErrorDimBgColor">#1FFF453A</Color>
     <!-- Advisory: something worth noticing that did not fail. -->
@@ -44,7 +48,6 @@
     <Color x:Key="CategoryVocalsColor">#0a84ff</Color>
     <Color x:Key="CategoryInstrumentalsColor">#30d158</Color>
     <Color x:Key="CategoryOtherColor">#ffd60a</Color>
-
 
     <!-- ====== Brushes ====== -->
 
@@ -70,7 +73,10 @@
     <SolidColorBrush x:Key="WarningDimBgBrush" Color="{StaticResource WarningDimBgColor}" />
 
     <SolidColorBrush x:Key="CategoryVocalsBrush" Color="{StaticResource CategoryVocalsColor}" />
-    <SolidColorBrush x:Key="CategoryInstrumentalsBrush" Color="{StaticResource CategoryInstrumentalsColor}" />
+    <SolidColorBrush
+        x:Key="CategoryInstrumentalsBrush"
+        Color="{StaticResource CategoryInstrumentalsColor}"
+    />
     <SolidColorBrush x:Key="CategoryOtherBrush" Color="{StaticResource CategoryOtherColor}" />
 
     <!-- ====== Typography ====== -->
@@ -79,8 +85,12 @@
     The avares folder URI + #FamilyName form lets Avalonia pick the right
     weight (Regular/Medium/SemiBold/Bold) from the static faces in that folder.
     System families are kept after the comma purely as a last-resort fallback. -->
-    <FontFamily x:Key="UiFont">avares://StemForge/Assets/Fonts/#DM Sans, Segoe UI, San Francisco, Arial</FontFamily>
-    <FontFamily x:Key="MonoFont">avares://StemForge/Assets/Fonts/#JetBrains Mono, Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
+    <FontFamily x:Key="UiFont">
+        avares://StemForge/Assets/Fonts/#DM Sans, Segoe UI, San Francisco, Arial
+    </FontFamily>
+    <FontFamily x:Key="MonoFont">
+        avares://StemForge/Assets/Fonts/#JetBrains Mono, Cascadia Mono, Consolas, Menlo, monospace
+    </FontFamily>
 
     <!-- ====== Shape / sizing ====== -->
     <CornerRadius x:Key="RadiusCard">8</CornerRadius>
@@ -92,5 +102,4 @@
     <x:Double x:Key="TitleBarHeight">38</x:Double>
     <x:Double x:Key="ToolbarHeight">50</x:Double>
     <x:Double x:Key="FooterBarHeight">56</x:Double>
-
 </ResourceDictionary>

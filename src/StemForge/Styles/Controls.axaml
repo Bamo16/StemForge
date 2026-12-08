@@ -1,6 +1,7 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
     <!-- Design-time style gallery: a representative sample of the app's controls and tokens, so
     theme/font changes (Tokens.axaml) can be previewed live in the IDE panel without running
     the app. Design-time only (stripped at runtime). Tokens are merged here so the brushes
@@ -14,12 +15,13 @@
                     </ResourceDictionary.MergedDictionaries>
                 </ResourceDictionary>
             </Border.Resources>
-            <Border Width="420"
-                    Background="{DynamicResource Bg1Brush}"
-                    CornerRadius="8"
-                    Padding="24">
+            <Border
+                Width="420"
+                Background="{DynamicResource Bg1Brush}"
+                CornerRadius="8"
+                Padding="24"
+            >
                 <StackPanel Spacing="16">
-
                     <!-- Typography -->
                     <TextBlock Classes="h1" Text="Heading" />
                     <TextBlock Classes="sectionLabel" Text="SECTION LABEL" />
@@ -32,11 +34,13 @@
                         <Button Classes="accent" Content="Primary" />
                         <Button Classes="ghost" Content="Secondary" />
                         <Border Classes="infoIcon" ToolTip.Tip="Tooltip affordance">
-                            <TextBlock Text="i"
-                                       FontSize="10"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock
+                                Text="i"
+                                FontSize="10"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
+                            />
                         </Border>
                     </StackPanel>
 
@@ -51,9 +55,11 @@
                         <ProgressBar.Styles>
                             <Style Selector="ProgressBar">
                                 <Style.Animations>
-                                    <Animation IterationCount="Infinite"
-                                               Duration="0:0:8"
-                                               PlaybackDirection="Alternate">
+                                    <Animation
+                                        IterationCount="Infinite"
+                                        Duration="0:0:8"
+                                        PlaybackDirection="Alternate"
+                                    >
                                         <KeyFrame Cue="0%">
                                             <Setter Property="Value" Value="0" />
                                         </KeyFrame>
@@ -65,18 +71,50 @@
                             </Style>
                         </ProgressBar.Styles>
                     </ProgressBar>
-                    <ProgressBar IsIndeterminate="True" Foreground="{DynamicResource AccentBrush}" />
+                    <ProgressBar
+                        IsIndeterminate="True"
+                        Foreground="{DynamicResource AccentBrush}"
+                    />
 
                     <!-- Accent / status / category swatches -->
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Border Width="44" Height="22" CornerRadius="4" Background="{DynamicResource AccentBrush}" />
-                        <Border Width="44" Height="22" CornerRadius="4" Background="{DynamicResource SuccessBrush}" />
-                        <Border Width="44" Height="22" CornerRadius="4" Background="{DynamicResource ErrorBrush}" />
-                        <Border Width="44" Height="22" CornerRadius="4" Background="{DynamicResource CategoryVocalsBrush}" />
-                        <Border Width="44" Height="22" CornerRadius="4" Background="{DynamicResource CategoryInstrumentalsBrush}" />
-                        <Border Width="44" Height="22" CornerRadius="4" Background="{DynamicResource CategoryOtherBrush}" />
+                        <Border
+                            Width="44"
+                            Height="22"
+                            CornerRadius="4"
+                            Background="{DynamicResource AccentBrush}"
+                        />
+                        <Border
+                            Width="44"
+                            Height="22"
+                            CornerRadius="4"
+                            Background="{DynamicResource SuccessBrush}"
+                        />
+                        <Border
+                            Width="44"
+                            Height="22"
+                            CornerRadius="4"
+                            Background="{DynamicResource ErrorBrush}"
+                        />
+                        <Border
+                            Width="44"
+                            Height="22"
+                            CornerRadius="4"
+                            Background="{DynamicResource CategoryVocalsBrush}"
+                        />
+                        <Border
+                            Width="44"
+                            Height="22"
+                            CornerRadius="4"
+                            Background="{DynamicResource CategoryInstrumentalsBrush}"
+                        />
+                        <Border
+                            Width="44"
+                            Height="22"
+                            CornerRadius="4"
+                            Background="{DynamicResource CategoryOtherBrush}"
+                        />
                     </StackPanel>
-
                 </StackPanel>
             </Border>
         </Border>
@@ -175,5 +213,4 @@
     <Style Selector="Border.infoIcon:pointerover">
         <Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
-
 </Styles>

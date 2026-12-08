@@ -1,13 +1,16 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:StemForge.ViewModels"
-             xmlns:ext="using:StemForge.Extensions"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1044" d:DesignHeight="720"
-             x:Class="StemForge.Views.SettingsView"
-             x:DataType="vm:SettingsViewModel">
-
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:StemForge.ViewModels"
+    xmlns:ext="using:StemForge.Extensions"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="1044"
+    d:DesignHeight="720"
+    x:Class="StemForge.Views.SettingsView"
+    x:DataType="vm:SettingsViewModel"
+>
     <UserControl.Styles>
         <!-- Hides an element from view while keeping it in the layout tree (card doesn't shrink) -->
         <Style Selector=":is(Control).layoutHidden">
@@ -85,23 +88,25 @@
     </UserControl.Styles>
 
     <Grid RowDefinitions="50,*,Auto">
-
         <!-- ===== Toolbar ===== -->
-        <Border Grid.Row="0"
-                Background="{DynamicResource Bg1Brush}"
-                BorderBrush="{DynamicResource Bg3Brush}"
-                BorderThickness="0,0,0,1"
-                Padding="20,0">
+        <Border
+            Grid.Row="0"
+            Background="{DynamicResource Bg1Brush}"
+            BorderBrush="{DynamicResource Bg3Brush}"
+            BorderThickness="0,0,0,1"
+            Padding="20,0"
+        >
             <TextBlock Classes="h1" Text="{Binding Title}" VerticalAlignment="Center" />
         </Border>
 
         <!-- ===== Scrollable content (max 600px centered) ===== -->
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel MaxWidth="600"
-                        HorizontalAlignment="Center"
-                        Margin="20,24,20,40"
-                        Spacing="20">
-
+            <StackPanel
+                MaxWidth="600"
+                HorizontalAlignment="Center"
+                Margin="20,24,20,40"
+                Spacing="20"
+            >
                 <!-- ── Status banner ── always visible; contents swap on ToolsLoading -->
                 <Border CornerRadius="10" BorderThickness="1">
                     <Border.Background>
@@ -114,9 +119,12 @@
                     <Panel>
                         <!-- Opacity=0 (not IsVisible=False) keeps tool rows in the layout tree
                         so the card never shrinks during a refresh. -->
-                        <StackPanel Classes.layoutHidden="{Binding ToolsLoading}"
-                                    IsHitTestVisible="{Binding !ToolsLoading}"
-                                    Spacing="10" Margin="16,14">
+                        <StackPanel
+                            Classes.layoutHidden="{Binding ToolsLoading}"
+                            IsHitTestVisible="{Binding !ToolsLoading}"
+                            Spacing="10"
+                            Margin="16,14"
+                        >
                             <ItemsControl ItemsSource="{Binding SettingsToolRows}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -126,61 +134,94 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="vm:SettingsToolRowViewModel">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Ellipse Classes="statusDot"
-                                                     Classes.ok="{Binding Found}"
-                                                     Classes.fail="{Binding !Found}"
-                                                     VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding Name}"
-                                                       FontSize="11" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource TextPrimaryBrush}"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Classes="mono"
-                                                       Text="{Binding StatusLine}"
-                                                       FontSize="11"
-                                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                                       VerticalAlignment="Center" />
-                                            <Border IsVisible="{Binding VariantTag, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                                    Background="{DynamicResource AccentDimBgBrush}"
-                                                    CornerRadius="3" Padding="4,1"
-                                                    VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding VariantTag}"
-                                                           FontSize="9" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource AccentBrush}" />
+                                            <Ellipse
+                                                Classes="statusDot"
+                                                Classes.ok="{Binding Found}"
+                                                Classes.fail="{Binding !Found}"
+                                                VerticalAlignment="Center"
+                                            />
+                                            <TextBlock
+                                                Text="{Binding Name}"
+                                                FontSize="11"
+                                                FontWeight="SemiBold"
+                                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                                VerticalAlignment="Center"
+                                            />
+                                            <TextBlock
+                                                Classes="mono"
+                                                Text="{Binding StatusLine}"
+                                                FontSize="11"
+                                                Foreground="{DynamicResource TextSecondaryBrush}"
+                                                VerticalAlignment="Center"
+                                            />
+                                            <Border
+                                                IsVisible="{Binding VariantTag, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                Background="{DynamicResource AccentDimBgBrush}"
+                                                CornerRadius="3"
+                                                Padding="4,1"
+                                                VerticalAlignment="Center"
+                                            >
+                                                <TextBlock
+                                                    Text="{Binding VariantTag}"
+                                                    FontSize="9"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource AccentBrush}"
+                                                />
                                             </Border>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Classes="ghost"
-                                        Content="↻"
-                                        FontSize="14"
-                                        Padding="8,4"
-                                        ToolTip.Tip="Re-detect tools"
-                                        Command="{Binding RefreshToolsCommand}" />
-                                <Button Classes="ghost"
-                                        Content="Re-run setup wizard"
-                                        Command="{Binding ShowWizardCommand}" />
+                                <Button
+                                    Classes="ghost"
+                                    Content="↻"
+                                    FontSize="14"
+                                    Padding="8,4"
+                                    ToolTip.Tip="Re-detect tools"
+                                    Command="{Binding RefreshToolsCommand}"
+                                />
+                                <Button
+                                    Classes="ghost"
+                                    Content="Re-run setup wizard"
+                                    Command="{Binding ShowWizardCommand}"
+                                />
                             </StackPanel>
                         </StackPanel>
 
-                        <Border IsVisible="{Binding ToolsLoading}"
-                                VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                        <Border
+                            IsVisible="{Binding ToolsLoading}"
+                            VerticalAlignment="Stretch"
+                            HorizontalAlignment="Stretch"
+                        >
                             <StackPanel Spacing="10" Margin="16,14">
-                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="8"
+                                    VerticalAlignment="Center"
+                                >
                                     <Ellipse Width="7" Height="7">
                                         <Ellipse.Fill>
-                                            <SolidColorBrush Color="{DynamicResource SuccessColor}" Opacity="0.5" />
+                                            <SolidColorBrush
+                                                Color="{DynamicResource SuccessColor}"
+                                                Opacity="0.5"
+                                            />
                                         </Ellipse.Fill>
                                     </Ellipse>
-                                    <TextBlock Text="Detecting tools…"
-                                               FontSize="12" FontWeight="Bold" LetterSpacing="0.06"
-                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock
+                                        Text="Detecting tools…"
+                                        FontSize="12"
+                                        FontWeight="Bold"
+                                        LetterSpacing="0.06"
+                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                    />
                                 </StackPanel>
-                                <ProgressBar IsIndeterminate="True"
-                                             Height="2"
-                                             Foreground="{DynamicResource SuccessBrush}"
-                                             Background="Transparent" />
+                                <ProgressBar
+                                    IsIndeterminate="True"
+                                    Height="2"
+                                    Foreground="{DynamicResource SuccessBrush}"
+                                    Background="Transparent"
+                                />
                             </StackPanel>
                         </Border>
                     </Panel>
@@ -194,154 +235,257 @@
                             <!-- Installed: variant chip is shown in the status header above, so
                             this card only carries the variant explainer + lifecycle actions. -->
                             <StackPanel IsVisible="{Binding IsAudioSeparatorInstalled}" Spacing="6">
-                                <TextBlock FontSize="11"
-                                           Foreground="{DynamicResource TextPlaceholderBrush}"
-                                           Text="The variant determines whether audio-separator runs on CPU, NVIDIA CUDA, or Windows DirectML. Change it if you swap GPU hardware."
-                                           TextWrapping="Wrap" />
-                                <TextBlock FontSize="11" FontWeight="Medium"
-                                           Foreground="{DynamicResource AccentBrush}"
-                                           Text="{Binding GpuHint}"
-                                           IsVisible="{Binding GpuHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                                    Text="The variant determines whether audio-separator runs on CPU, NVIDIA CUDA, or Windows DirectML. Change it if you swap GPU hardware."
+                                    TextWrapping="Wrap"
+                                />
+                                <TextBlock
+                                    FontSize="11"
+                                    FontWeight="Medium"
+                                    Foreground="{DynamicResource AccentBrush}"
+                                    Text="{Binding GpuHint}"
+                                    IsVisible="{Binding GpuHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                />
 
-                                <TextBlock FontSize="11"
-                                           Foreground="{DynamicResource TextSecondaryBrush}"
-                                           Text="{Binding AudioSeparatorVersionText}"
-                                           IsVisible="{Binding AudioSeparatorVersionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                    Text="{Binding AudioSeparatorVersionText}"
+                                    IsVisible="{Binding AudioSeparatorVersionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                />
 
                                 <!-- Action buttons (hidden while a manage action is in progress) -->
-                                <StackPanel Orientation="Horizontal" Spacing="8"
-                                            IsVisible="{Binding !IsManagingTool}">
-                                    <Button Classes="accent"
-                                            Content="{Binding LatestAudioSeparatorVersion, StringFormat='Update to {0}'}"
-                                            IsVisible="{Binding IsAudioSeparatorUpdateAvailable}"
-                                            Command="{Binding UpgradeAudioSeparatorCommand}" />
-                                    <Button Classes="ghost" Content="Change variant…"
-                                            Command="{Binding BeginChangeVariantCommand}" />
-                                    <Button Classes="ghost" Content="Reinstall"
-                                            Command="{Binding BeginReinstallCommand}" />
-                                    <Button Classes="ghost" Content="Uninstall"
-                                            Foreground="{DynamicResource ErrorBrush}"
-                                            BorderBrush="{DynamicResource ErrorBrush}"
-                                            Command="{Binding BeginUninstallCommand}" />
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="8"
+                                    IsVisible="{Binding !IsManagingTool}"
+                                >
+                                    <Button
+                                        Classes="accent"
+                                        Content="{Binding LatestAudioSeparatorVersion, StringFormat='Update to {0}'}"
+                                        IsVisible="{Binding IsAudioSeparatorUpdateAvailable}"
+                                        Command="{Binding UpgradeAudioSeparatorCommand}"
+                                    />
+                                    <Button
+                                        Classes="ghost"
+                                        Content="Change variant…"
+                                        Command="{Binding BeginChangeVariantCommand}"
+                                    />
+                                    <Button
+                                        Classes="ghost"
+                                        Content="Reinstall"
+                                        Command="{Binding BeginReinstallCommand}"
+                                    />
+                                    <Button
+                                        Classes="ghost"
+                                        Content="Uninstall"
+                                        Foreground="{DynamicResource ErrorBrush}"
+                                        BorderBrush="{DynamicResource ErrorBrush}"
+                                        Command="{Binding BeginUninstallCommand}"
+                                    />
                                 </StackPanel>
 
                                 <!-- Change-variant panel -->
-                                <Border IsVisible="{Binding IsChangeVariantOpen}"
-                                        Background="{DynamicResource Bg1Brush}"
-                                        BorderBrush="{DynamicResource Bg3Brush}"
-                                        BorderThickness="1" CornerRadius="6" Padding="12">
+                                <Border
+                                    IsVisible="{Binding IsChangeVariantOpen}"
+                                    Background="{DynamicResource Bg1Brush}"
+                                    BorderBrush="{DynamicResource Bg3Brush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="12"
+                                >
                                     <StackPanel Spacing="10">
-                                        <TextBlock FontSize="12" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                                   Text="Pick a variant to switch to" />
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource TextPrimaryBrush}"
+                                            Text="Pick a variant to switch to"
+                                        />
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Button Classes="variantTab"
-                                                    Classes.active="{Binding IsPendingCpu}"
-                                                    Command="{Binding SetPendingVariantCommand}"
-                                                    CommandParameter="Cpu" Content="CPU" />
-                                            <Button Classes="variantTab"
-                                                    Classes.active="{Binding IsPendingCuda}"
-                                                    Command="{Binding SetPendingVariantCommand}"
-                                                    CommandParameter="Cuda" Content="CUDA" />
-                                            <Button Classes="variantTab"
-                                                    Classes.active="{Binding IsPendingDirectML}"
-                                                    Command="{Binding SetPendingVariantCommand}"
-                                                    CommandParameter="DirectML" Content="DirectML" />
+                                            <Button
+                                                Classes="variantTab"
+                                                Classes.active="{Binding IsPendingCpu}"
+                                                Command="{Binding SetPendingVariantCommand}"
+                                                CommandParameter="Cpu"
+                                                Content="CPU"
+                                            />
+                                            <Button
+                                                Classes="variantTab"
+                                                Classes.active="{Binding IsPendingCuda}"
+                                                Command="{Binding SetPendingVariantCommand}"
+                                                CommandParameter="Cuda"
+                                                Content="CUDA"
+                                            />
+                                            <Button
+                                                Classes="variantTab"
+                                                Classes.active="{Binding IsPendingDirectML}"
+                                                Command="{Binding SetPendingVariantCommand}"
+                                                CommandParameter="DirectML"
+                                                Content="DirectML"
+                                            />
                                         </StackPanel>
-                                        <TextBlock FontSize="11" TextWrapping="Wrap"
-                                                   Foreground="{DynamicResource TextPlaceholderBrush}"
-                                                   Text="Switching variants will reinstall audio-separator. This can take a few minutes." />
+                                        <TextBlock
+                                            FontSize="11"
+                                            TextWrapping="Wrap"
+                                            Foreground="{DynamicResource TextPlaceholderBrush}"
+                                            Text="Switching variants will reinstall audio-separator. This can take a few minutes."
+                                        />
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Button Classes="accent" Content="Confirm reinstall"
-                                                    Command="{Binding ConfirmChangeVariantCommand}" />
-                                            <Button Classes="ghost" Content="Cancel"
-                                                    Command="{Binding CancelManageCommand}" />
+                                            <Button
+                                                Classes="accent"
+                                                Content="Confirm reinstall"
+                                                Command="{Binding ConfirmChangeVariantCommand}"
+                                            />
+                                            <Button
+                                                Classes="ghost"
+                                                Content="Cancel"
+                                                Command="{Binding CancelManageCommand}"
+                                            />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Reinstall confirm -->
-                                <Border IsVisible="{Binding IsReinstallConfirmOpen}"
-                                        Background="{DynamicResource Bg1Brush}"
-                                        BorderBrush="{DynamicResource Bg3Brush}"
-                                        BorderThickness="1" CornerRadius="6" Padding="12">
+                                <Border
+                                    IsVisible="{Binding IsReinstallConfirmOpen}"
+                                    Background="{DynamicResource Bg1Brush}"
+                                    BorderBrush="{DynamicResource Bg3Brush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="12"
+                                >
                                     <StackPanel Spacing="10">
-                                        <TextBlock FontSize="12" TextWrapping="Wrap"
-                                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                                   Text="Reinstall audio-separator with the current variant? This can take a few minutes." />
+                                        <TextBlock
+                                            FontSize="12"
+                                            TextWrapping="Wrap"
+                                            Foreground="{DynamicResource TextPrimaryBrush}"
+                                            Text="Reinstall audio-separator with the current variant? This can take a few minutes."
+                                        />
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Button Classes="accent" Content="Reinstall"
-                                                    Command="{Binding ConfirmReinstallCommand}" />
-                                            <Button Classes="ghost" Content="Cancel"
-                                                    Command="{Binding CancelManageCommand}" />
+                                            <Button
+                                                Classes="accent"
+                                                Content="Reinstall"
+                                                Command="{Binding ConfirmReinstallCommand}"
+                                            />
+                                            <Button
+                                                Classes="ghost"
+                                                Content="Cancel"
+                                                Command="{Binding CancelManageCommand}"
+                                            />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Uninstall confirm -->
-                                <Border IsVisible="{Binding IsUninstallConfirmOpen}"
-                                        Background="{DynamicResource Bg1Brush}"
-                                        BorderBrush="{DynamicResource Bg3Brush}"
-                                        BorderThickness="1" CornerRadius="6" Padding="12">
+                                <Border
+                                    IsVisible="{Binding IsUninstallConfirmOpen}"
+                                    Background="{DynamicResource Bg1Brush}"
+                                    BorderBrush="{DynamicResource Bg3Brush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="12"
+                                >
                                     <StackPanel Spacing="10">
-                                        <TextBlock FontSize="12" TextWrapping="Wrap"
-                                                   Foreground="{DynamicResource ErrorBrush}"
-                                                   Text="Uninstall audio-separator? StemForge will be unable to run separations until you reinstall it." />
+                                        <TextBlock
+                                            FontSize="12"
+                                            TextWrapping="Wrap"
+                                            Foreground="{DynamicResource ErrorBrush}"
+                                            Text="Uninstall audio-separator? StemForge will be unable to run separations until you reinstall it."
+                                        />
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Button Classes="accent" Content="Uninstall"
-                                                    Foreground="{DynamicResource ErrorBrush}"
-                                                    Command="{Binding ConfirmUninstallCommand}" />
-                                            <Button Classes="ghost" Content="Cancel"
-                                                    Command="{Binding CancelManageCommand}" />
+                                            <Button
+                                                Classes="accent"
+                                                Content="Uninstall"
+                                                Foreground="{DynamicResource ErrorBrush}"
+                                                Command="{Binding ConfirmUninstallCommand}"
+                                            />
+                                            <Button
+                                                Classes="ghost"
+                                                Content="Cancel"
+                                                Command="{Binding CancelManageCommand}"
+                                            />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- In-progress + log -->
-                                <Border IsVisible="{Binding IsManagingTool}"
-                                        Background="{DynamicResource Bg1Brush}"
-                                        BorderBrush="{DynamicResource Bg3Brush}"
-                                        BorderThickness="1" CornerRadius="6" Padding="12">
+                                <Border
+                                    IsVisible="{Binding IsManagingTool}"
+                                    Background="{DynamicResource Bg1Brush}"
+                                    BorderBrush="{DynamicResource Bg3Brush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="12"
+                                >
                                     <StackPanel Spacing="8">
-                                        <TextBlock FontSize="12" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                                   Text="{Binding ManageStatus}" />
-                                        <ProgressBar IsIndeterminate="True" Height="2"
-                                                     Background="Transparent" />
-                                        <ScrollViewer MaxHeight="120"
-                                                      HorizontalScrollBarVisibility="Disabled"
-                                                      ext:ScrollViewerExtensions.AutoScrollToEnd="True"
-                                                      IsVisible="{Binding ManageLog, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                            <SelectableTextBlock Classes="mono"
-                                                                 Text="{Binding ManageLog}"
-                                                                 FontSize="10"
-                                                                 Foreground="{DynamicResource TextPlaceholderBrush}"
-                                                                 TextWrapping="Wrap" />
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource TextPrimaryBrush}"
+                                            Text="{Binding ManageStatus}"
+                                        />
+                                        <ProgressBar
+                                            IsIndeterminate="True"
+                                            Height="2"
+                                            Background="Transparent"
+                                        />
+                                        <ScrollViewer
+                                            MaxHeight="120"
+                                            HorizontalScrollBarVisibility="Disabled"
+                                            ext:ScrollViewerExtensions.AutoScrollToEnd="True"
+                                            IsVisible="{Binding ManageLog, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                        >
+                                            <SelectableTextBlock
+                                                Classes="mono"
+                                                Text="{Binding ManageLog}"
+                                                FontSize="10"
+                                                Foreground="{DynamicResource TextPlaceholderBrush}"
+                                                TextWrapping="Wrap"
+                                            />
                                         </ScrollViewer>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Error message -->
-                                <Border IsVisible="{Binding ManageError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                        Background="{DynamicResource ErrorDimBgBrush}"
-                                        CornerRadius="6" Padding="12">
-                                    <TextBlock FontSize="12" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource ErrorBrush}"
-                                               Text="{Binding ManageError}" />
+                                <Border
+                                    IsVisible="{Binding ManageError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Background="{DynamicResource ErrorDimBgBrush}"
+                                    CornerRadius="6"
+                                    Padding="12"
+                                >
+                                    <TextBlock
+                                        FontSize="12"
+                                        TextWrapping="Wrap"
+                                        Foreground="{DynamicResource ErrorBrush}"
+                                        Text="{Binding ManageError}"
+                                    />
                                 </Border>
                             </StackPanel>
 
                             <!-- Not installed: prompt to run setup wizard -->
-                            <StackPanel IsVisible="{Binding !IsAudioSeparatorInstalled}" Spacing="6">
-                                <TextBlock FontSize="12"
-                                           Foreground="{DynamicResource ErrorBrush}"
-                                           Text="audio-separator is not installed." />
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextPlaceholderBrush}"
-                                           Text="Run the setup wizard to install it." />
-                                <Button Classes="ghost" Content="Re-run setup wizard"
-                                        Command="{Binding ShowWizardCommand}"
-                                        HorizontalAlignment="Left" />
+                            <StackPanel
+                                IsVisible="{Binding !IsAudioSeparatorInstalled}"
+                                Spacing="6"
+                            >
+                                <TextBlock
+                                    FontSize="12"
+                                    Foreground="{DynamicResource ErrorBrush}"
+                                    Text="audio-separator is not installed."
+                                />
+                                <TextBlock
+                                    FontSize="11"
+                                    TextWrapping="Wrap"
+                                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                                    Text="Run the setup wizard to install it."
+                                />
+                                <Button
+                                    Classes="ghost"
+                                    Content="Re-run setup wizard"
+                                    Command="{Binding ShowWizardCommand}"
+                                    HorizontalAlignment="Left"
+                                />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -353,35 +497,55 @@
                     <Border Classes="card">
                         <StackPanel Spacing="14">
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="settingLabel"
-                                           Text="Cookies from browser (e.g. firefox)" />
-                                <TextBox Classes="settingInput"
-                                         Text="{Binding YtdlpCookiesFromBrowser, Mode=TwoWay}"
-                                         PlaceholderText="Leave blank to skip" />
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource WarningBrush}"
-                                           IsVisible="{Binding IsCookieBrowserLikelyUnreadable}"
-                                           Text="On Windows, yt-dlp usually can't read cookies from Chrome or other Chromium-based browsers such as Edge, Brave and Opera. Downloads still work, but without premium formats. Use Firefox or a cookies.txt file instead." />
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextPlaceholderBrush}"
-                                           Text="Needed for YouTube Premium audio (up to 264 kbps opus vs ~135 kbps without). Alternatively, export a cookies.txt file from your browser using the &quot;Get cookies.txt LOCALLY&quot; extension and enter its path instead." />
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextPlaceholderBrush}"
-                                           Text="A browser name on its own follows whichever profile you used most recently, so on a machine with several profiles it can quietly switch accounts. Name one to be certain: firefox:0gx213hv.default-release, using the directory name from about:profiles, or firefox::container for a Multi-Account Container. Firefox is the most reliable choice." />
-                                <HyperlinkButton Padding="0" FontSize="11"
-                                                 NavigateUri="https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp"
-                                                 Foreground="{DynamicResource AccentBrush}"
-                                                 Content="yt-dlp cookie documentation ↗" />
+                                <TextBlock
+                                    Classes="settingLabel"
+                                    Text="Cookies from browser (e.g. firefox)"
+                                />
+                                <TextBox
+                                    Classes="settingInput"
+                                    Text="{Binding YtdlpCookiesFromBrowser, Mode=TwoWay}"
+                                    PlaceholderText="Leave blank to skip"
+                                />
+                                <TextBlock
+                                    FontSize="11"
+                                    TextWrapping="Wrap"
+                                    Foreground="{DynamicResource WarningBrush}"
+                                    IsVisible="{Binding IsCookieBrowserLikelyUnreadable}"
+                                    Text="On Windows, yt-dlp usually can't read cookies from Chrome or other Chromium-based browsers such as Edge, Brave and Opera. Downloads still work, but without premium formats. Use Firefox or a cookies.txt file instead."
+                                />
+                                <TextBlock
+                                    FontSize="11"
+                                    TextWrapping="Wrap"
+                                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                                    Text="Needed for YouTube Premium audio (up to 264 kbps opus vs ~135 kbps without). Alternatively, export a cookies.txt file from your browser using the &quot;Get cookies.txt LOCALLY&quot; extension and enter its path instead."
+                                />
+                                <TextBlock
+                                    FontSize="11"
+                                    TextWrapping="Wrap"
+                                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                                    Text="A browser name on its own follows whichever profile you used most recently, so on a machine with several profiles it can quietly switch accounts. Name one to be certain: firefox:0gx213hv.default-release, using the directory name from about:profiles, or firefox::container for a Multi-Account Container. Firefox is the most reliable choice."
+                                />
+                                <HyperlinkButton
+                                    Padding="0"
+                                    FontSize="11"
+                                    NavigateUri="https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp"
+                                    Foreground="{DynamicResource AccentBrush}"
+                                    Content="yt-dlp cookie documentation ↗"
+                                />
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="settingLabel"
-                                           Text="Default download format" />
-                                <ComboBox ItemsSource="{Binding AudioFormatOptions}"
-                                          SelectedItem="{Binding DefaultAudioFormat, Mode=TwoWay}"
-                                          MinWidth="120" />
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextPlaceholderBrush}"
-                                           Text="FLAC: lossless. WAV: lossless 24-bit, larger files. MP3: lossy 320 kbps, smallest." />
+                                <TextBlock Classes="settingLabel" Text="Default download format" />
+                                <ComboBox
+                                    ItemsSource="{Binding AudioFormatOptions}"
+                                    SelectedItem="{Binding DefaultAudioFormat, Mode=TwoWay}"
+                                    MinWidth="120"
+                                />
+                                <TextBlock
+                                    FontSize="11"
+                                    TextWrapping="Wrap"
+                                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                                    Text="FLAC: lossless. WAV: lossless 24-bit, larger files. MP3: lossy 320 kbps, smallest."
+                                />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -392,12 +556,17 @@
                     <TextBlock Classes="settingSection" Text="Names" />
                     <Border Classes="card">
                         <StackPanel Spacing="6">
-                            <CheckBox IsChecked="{Binding PreferEnglishNames, Mode=TwoWay}"
-                                      Content="Use YouTube Music's English name where it has one"
-                                      FontSize="12" />
-                            <TextBlock FontSize="11" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource TextPlaceholderBrush}"
-                                       Text="Some YouTube tracks have a second, English title in YouTube Music. When this is on, that title names the file and its TITLE tag, and the upload's own title is kept in the file's comment. Nothing is ever translated: a track with one title keeps it." />
+                            <CheckBox
+                                IsChecked="{Binding PreferEnglishNames, Mode=TwoWay}"
+                                Content="Use YouTube Music's English name where it has one"
+                                FontSize="12"
+                            />
+                            <TextBlock
+                                FontSize="11"
+                                TextWrapping="Wrap"
+                                Foreground="{DynamicResource TextPlaceholderBrush}"
+                                Text="Some YouTube tracks have a second, English title in YouTube Music. When this is on, that title names the file and its TITLE tag, and the upload's own title is kept in the file's comment. Nothing is ever translated: a track with one title keeps it."
+                            />
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -411,22 +580,34 @@
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="settingLabel" Text="Output directory" />
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                    <TextBox Grid.Column="0" Classes="settingInput"
-                                             Text="{Binding OutputDirectory, Mode=TwoWay}" />
-                                    <Button Grid.Column="1" Classes="ghost"
-                                            Content="Browse"
-                                            Click="OnBrowseOutputClicked" />
+                                    <TextBox
+                                        Grid.Column="0"
+                                        Classes="settingInput"
+                                        Text="{Binding OutputDirectory, Mode=TwoWay}"
+                                    />
+                                    <Button
+                                        Grid.Column="1"
+                                        Classes="ghost"
+                                        Content="Browse"
+                                        Click="OnBrowseOutputClicked"
+                                    />
                                 </Grid>
                             </StackPanel>
                             <!-- Models dir -->
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="settingLabel" Text="Models directory" />
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                    <TextBox Grid.Column="0" Classes="settingInput"
-                                             Text="{Binding ModelsDirectory, Mode=TwoWay}" />
-                                    <Button Grid.Column="1" Classes="ghost"
-                                            Content="Browse"
-                                            Click="OnBrowseModelsClicked" />
+                                    <TextBox
+                                        Grid.Column="0"
+                                        Classes="settingInput"
+                                        Text="{Binding ModelsDirectory, Mode=TwoWay}"
+                                    />
+                                    <Button
+                                        Grid.Column="1"
+                                        Classes="ghost"
+                                        Content="Browse"
+                                        Click="OnBrowseModelsClicked"
+                                    />
                                 </Grid>
                             </StackPanel>
                         </StackPanel>
@@ -440,113 +621,166 @@
                         <StackPanel Spacing="14">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="settingLabel" Text="Model" />
-                                <ComboBox ItemsSource="{Binding DrumModelOptions}"
-                                          SelectedItem="{Binding SelectedDrumModel, Mode=TwoWay}"
-                                          IsEnabled="{Binding !DrumModelsLoading}"
-                                          PlaceholderText="Loading drum-capable models…"
-                                          HorizontalAlignment="Stretch">
+                                <ComboBox
+                                    ItemsSource="{Binding DrumModelOptions}"
+                                    SelectedItem="{Binding SelectedDrumModel, Mode=TwoWay}"
+                                    IsEnabled="{Binding !DrumModelsLoading}"
+                                    PlaceholderText="Loading drum-capable models…"
+                                    HorizontalAlignment="Stretch"
+                                >
                                     <!-- The open list adds each model's note under its name;
                                          the closed box shows the name alone. -->
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate DataType="vm:DrumModelOptionViewModel">
-                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
-                                                  ColumnSpacing="8" RowSpacing="2" Margin="0,2">
-                                                <TextBlock Grid.Column="0"
-                                                           Text="{Binding FriendlyName}"
-                                                           FontSize="12"
-                                                           VerticalAlignment="Center"
-                                                           Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                <Border Grid.Column="1"
-                                                        VerticalAlignment="Center"
-                                                        CornerRadius="3" Padding="5,1"
-                                                        Background="{DynamicResource Bg2Brush}">
-                                                    <TextBlock Text="{Binding StateLabel}"
-                                                               FontSize="9" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <Grid
+                                                ColumnDefinitions="*,Auto"
+                                                RowDefinitions="Auto,Auto"
+                                                ColumnSpacing="8"
+                                                RowSpacing="2"
+                                                Margin="0,2"
+                                            >
+                                                <TextBlock
+                                                    Grid.Column="0"
+                                                    Text="{Binding FriendlyName}"
+                                                    FontSize="12"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                                />
+                                                <Border
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    CornerRadius="3"
+                                                    Padding="5,1"
+                                                    Background="{DynamicResource Bg2Brush}"
+                                                >
+                                                    <TextBlock
+                                                        Text="{Binding StateLabel}"
+                                                        FontSize="9"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                                    />
                                                 </Border>
-                                                <TextBlock Grid.Row="1" Grid.ColumnSpan="2"
-                                                           Text="{Binding Note}"
-                                                           IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                                           FontSize="11"
-                                                           MaxWidth="560"
-                                                           HorizontalAlignment="Left"
-                                                           TextWrapping="Wrap"
-                                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <TextBlock
+                                                    Grid.Row="1"
+                                                    Grid.ColumnSpan="2"
+                                                    Text="{Binding Note}"
+                                                    IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                    FontSize="11"
+                                                    MaxWidth="560"
+                                                    HorizontalAlignment="Left"
+                                                    TextWrapping="Wrap"
+                                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                                />
                                             </Grid>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                     <ComboBox.SelectionBoxItemTemplate>
                                         <DataTemplate DataType="vm:DrumModelOptionViewModel">
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                <TextBlock Grid.Column="0"
-                                                           Text="{Binding FriendlyName}"
-                                                           FontSize="12"
-                                                           VerticalAlignment="Center"
-                                                           Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                <Border Grid.Column="1"
-                                                        VerticalAlignment="Center"
-                                                        CornerRadius="3" Padding="5,1"
-                                                        Background="{DynamicResource Bg2Brush}">
-                                                    <TextBlock Text="{Binding StateLabel}"
-                                                               FontSize="9" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <TextBlock
+                                                    Grid.Column="0"
+                                                    Text="{Binding FriendlyName}"
+                                                    FontSize="12"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                                />
+                                                <Border
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    CornerRadius="3"
+                                                    Padding="5,1"
+                                                    Background="{DynamicResource Bg2Brush}"
+                                                >
+                                                    <TextBlock
+                                                        Text="{Binding StateLabel}"
+                                                        FontSize="9"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                                    />
                                                 </Border>
                                             </Grid>
                                         </DataTemplate>
                                     </ComboBox.SelectionBoxItemTemplate>
                                 </ComboBox>
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextPlaceholderBrush}"
-                                           Text="Only models that produce a drums stem are listed. &quot;Downloaded&quot; models are already on disk; others are fetched the first time they run." />
-                                <Border IsVisible="{Binding HasUnlistedDrumModel}"
-                                        Background="{DynamicResource Bg2Brush}"
-                                        CornerRadius="6" Padding="10,8">
-                                    <TextBlock FontSize="11" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource TextSecondaryBrush}">
+                                <TextBlock
+                                    FontSize="11"
+                                    TextWrapping="Wrap"
+                                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                                    Text="Only models that produce a drums stem are listed. &quot;Downloaded&quot; models are already on disk; others are fetched the first time they run."
+                                />
+                                <Border
+                                    IsVisible="{Binding HasUnlistedDrumModel}"
+                                    Background="{DynamicResource Bg2Brush}"
+                                    CornerRadius="6"
+                                    Padding="10,8"
+                                >
+                                    <TextBlock
+                                        FontSize="11"
+                                        TextWrapping="Wrap"
+                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                    >
                                         <Run Text="Current setting" />
-                                        <Run Text="{Binding DrumExtractionModel}"
-                                             FontFamily="{DynamicResource MonoFont}"
-                                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <Run
+                                            Text="{Binding DrumExtractionModel}"
+                                            FontFamily="{DynamicResource MonoFont}"
+                                            Foreground="{DynamicResource TextPrimaryBrush}"
+                                        />
                                         <Run Text="is not in the list. Pick a model above to replace it." />
                                     </TextBlock>
                                 </Border>
                             </StackPanel>
-                            <CheckBox IsChecked="{Binding DrumStemsWithOutputs, Mode=TwoWay}"
-                                      Content="Write drum stem alongside other output files"
-                                      FontSize="12" />
-                            <TextBlock FontSize="11" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource TextPlaceholderBrush}"
-                                       Text="When unchecked, the drum stem is cached internally and not shown in the output folder. Useful if drums are only needed for BPM detection (coming soon)." />
+                            <CheckBox
+                                IsChecked="{Binding DrumStemsWithOutputs, Mode=TwoWay}"
+                                Content="Write drum stem alongside other output files"
+                                FontSize="12"
+                            />
+                            <TextBlock
+                                FontSize="11"
+                                TextWrapping="Wrap"
+                                Foreground="{DynamicResource TextPlaceholderBrush}"
+                                Text="When unchecked, the drum stem is cached internally and not shown in the output folder. Useful if drums are only needed for BPM detection (coming soon)."
+                            />
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
                 <!-- ── Advanced (Tool paths) ── -->
                 <StackPanel Spacing="0">
-                    <Button Classes="ghost"
-                            Command="{Binding ToggleToolPathsCommand}"
-                            HorizontalAlignment="Left">
+                    <Button
+                        Classes="ghost"
+                        Command="{Binding ToggleToolPathsCommand}"
+                        HorizontalAlignment="Left"
+                    >
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock FontSize="10"
-                                       VerticalAlignment="Center"
-                                       Text="▾"
-                                       IsVisible="{Binding IsToolPathsExpanded}" />
-                            <TextBlock FontSize="10"
-                                       VerticalAlignment="Center"
-                                       Text="▸"
-                                       IsVisible="{Binding !IsToolPathsExpanded}" />
-                            <TextBlock FontSize="11"
-                                       VerticalAlignment="Center"
-                                       Text="Advanced" />
+                            <TextBlock
+                                FontSize="10"
+                                VerticalAlignment="Center"
+                                Text="▾"
+                                IsVisible="{Binding IsToolPathsExpanded}"
+                            />
+                            <TextBlock
+                                FontSize="10"
+                                VerticalAlignment="Center"
+                                Text="▸"
+                                IsVisible="{Binding !IsToolPathsExpanded}"
+                            />
+                            <TextBlock FontSize="11" VerticalAlignment="Center" Text="Advanced" />
                         </StackPanel>
                     </Button>
-                    <StackPanel IsVisible="{Binding IsToolPathsExpanded}" Spacing="12" Margin="0,12,0,0">
+                    <StackPanel
+                        IsVisible="{Binding IsToolPathsExpanded}"
+                        Spacing="12"
+                        Margin="0,12,0,0"
+                    >
                         <TextBlock Classes="settingSection" Text="Tool paths" />
                         <Border Classes="card">
                             <StackPanel Spacing="14">
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextPlaceholderBrush}"
-                                           Text="Override the binary StemForge invokes for each tool. Leave blank to use the default. The resolved path shows what is currently in use." />
+                                <TextBlock
+                                    FontSize="11"
+                                    TextWrapping="Wrap"
+                                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                                    Text="Override the binary StemForge invokes for each tool. Leave blank to use the default. The resolved path shows what is currently in use."
+                                />
                                 <ItemsControl ItemsSource="{Binding SettingsToolRows}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -556,22 +790,31 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="vm:SettingsToolRowViewModel">
                                             <StackPanel Spacing="4">
-                                                <TextBlock Classes="settingLabel" Text="{Binding Name}" />
+                                                <TextBlock
+                                                    Classes="settingLabel"
+                                                    Text="{Binding Name}"
+                                                />
                                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                    <TextBox Grid.Column="0"
-                                                             Classes="settingInput"
-                                                             Text="{Binding PathOverride, Mode=TwoWay}"
-                                                             PlaceholderText="Leave blank for default" />
-                                                    <Button Grid.Column="1"
-                                                            Classes="ghost"
-                                                            Content="Browse"
-                                                            Click="OnBrowseToolPathClicked" />
+                                                    <TextBox
+                                                        Grid.Column="0"
+                                                        Classes="settingInput"
+                                                        Text="{Binding PathOverride, Mode=TwoWay}"
+                                                        PlaceholderText="Leave blank for default"
+                                                    />
+                                                    <Button
+                                                        Grid.Column="1"
+                                                        Classes="ghost"
+                                                        Content="Browse"
+                                                        Click="OnBrowseToolPathClicked"
+                                                    />
                                                 </Grid>
-                                                <TextBlock Classes="mono"
-                                                           FontSize="10"
-                                                           Foreground="{DynamicResource TextPlaceholderBrush}"
-                                                           Text="{Binding ResolvedPath, StringFormat='→ {0}'}"
-                                                           IsVisible="{Binding ResolvedPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                <TextBlock
+                                                    Classes="mono"
+                                                    FontSize="10"
+                                                    Foreground="{DynamicResource TextPlaceholderBrush}"
+                                                    Text="{Binding ResolvedPath, StringFormat='→ {0}'}"
+                                                    IsVisible="{Binding ResolvedPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -580,43 +823,53 @@
                         </Border>
                     </StackPanel>
                 </StackPanel>
-
-
             </StackPanel>
         </ScrollViewer>
 
         <!-- ===== Save footer ===== -->
-        <Border Grid.Row="2"
-                Background="{DynamicResource Bg0Brush}"
-                BorderBrush="{DynamicResource Bg3Brush}"
-                BorderThickness="0,1,0,0"
-                Padding="20,0"
-                Height="56">
+        <Border
+            Grid.Row="2"
+            Background="{DynamicResource Bg0Brush}"
+            BorderBrush="{DynamicResource Bg3Brush}"
+            BorderThickness="0,1,0,0"
+            Padding="20,0"
+            Height="56"
+        >
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-                <StackPanel Grid.Column="0"
-                            Orientation="Horizontal"
-                            Spacing="4"
-                            VerticalAlignment="Center">
-                    <TextBlock Text="{Binding ProductName}"
-                               FontSize="11"
-                               Foreground="{DynamicResource TextPlaceholderBrush}"
-                               VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding VersionText}"
-                               FontSize="11"
-                               FontFamily="{DynamicResource MonoFont}"
-                               Foreground="{DynamicResource TextPlaceholderBrush}"
-                               VerticalAlignment="Center" />
+                <StackPanel
+                    Grid.Column="0"
+                    Orientation="Horizontal"
+                    Spacing="4"
+                    VerticalAlignment="Center"
+                >
+                    <TextBlock
+                        Text="{Binding ProductName}"
+                        FontSize="11"
+                        Foreground="{DynamicResource TextPlaceholderBrush}"
+                        VerticalAlignment="Center"
+                    />
+                    <TextBlock
+                        Text="{Binding VersionText}"
+                        FontSize="11"
+                        FontFamily="{DynamicResource MonoFont}"
+                        Foreground="{DynamicResource TextPlaceholderBrush}"
+                        VerticalAlignment="Center"
+                    />
                 </StackPanel>
-                <TextBlock Grid.Column="1"
-                           Text="✓  Saved"
-                           FontSize="12"
-                           Foreground="{DynamicResource SuccessBrush}"
-                           VerticalAlignment="Center"
-                           IsVisible="{Binding SaveSuccess}" />
-                <Button Grid.Column="2"
-                        Classes="accent"
-                        Content="Save changes"
-                        Command="{Binding SaveCommand}" />
+                <TextBlock
+                    Grid.Column="1"
+                    Text="✓  Saved"
+                    FontSize="12"
+                    Foreground="{DynamicResource SuccessBrush}"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding SaveSuccess}"
+                />
+                <Button
+                    Grid.Column="2"
+                    Classes="accent"
+                    Content="Save changes"
+                    Command="{Binding SaveCommand}"
+                />
             </Grid>
         </Border>
     </Grid>

@@ -27,16 +27,13 @@ public sealed class PlainBatchProgressTests
     {
         var (display, outWriter, _) = Build(verbose: false);
 
-        await display.RunAsync(
-            1,
-            () =>
-            {
-                using var input = display.BeginInput(0, 1, "song.flac");
-                input.Report(10, "Downloading source");
-                input.Complete(InputOutcome.Succeeded, "3 file(s)");
-                return Task.CompletedTask;
-            }
-        );
+        await display.RunAsync(1, () =>
+        {
+            using var input = display.BeginInput(0, 1, "song.flac");
+            input.Report(10, "Downloading source");
+            input.Complete(InputOutcome.Succeeded, "3 file(s)");
+            return Task.CompletedTask;
+        });
 
         var output = outWriter.ToString();
         Assert.Contains("song.flac", output);
@@ -49,15 +46,12 @@ public sealed class PlainBatchProgressTests
     {
         var (display, _, errWriter) = Build(verbose: false);
 
-        await display.RunAsync(
-            1,
-            () =>
-            {
-                using var input = display.BeginInput(0, 1, "bad.flac");
-                input.Complete(InputOutcome.Failed, "Input file not found");
-                return Task.CompletedTask;
-            }
-        );
+        await display.RunAsync(1, () =>
+        {
+            using var input = display.BeginInput(0, 1, "bad.flac");
+            input.Complete(InputOutcome.Failed, "Input file not found");
+            return Task.CompletedTask;
+        });
 
         Assert.Contains("Error", errWriter.ToString());
         Assert.Contains("Input file not found", errWriter.ToString());
@@ -68,17 +62,14 @@ public sealed class PlainBatchProgressTests
     {
         var (display, outWriter, _) = Build(verbose: false);
 
-        await display.RunAsync(
-            2,
-            () =>
-            {
-                using var first = display.BeginInput(0, 2, "a.flac");
-                first.Report(5, "Starting");
-                using var second = display.BeginInput(1, 2, "b.flac");
-                second.Report(5, "Starting");
-                return Task.CompletedTask;
-            }
-        );
+        await display.RunAsync(2, () =>
+        {
+            using var first = display.BeginInput(0, 2, "a.flac");
+            first.Report(5, "Starting");
+            using var second = display.BeginInput(1, 2, "b.flac");
+            second.Report(5, "Starting");
+            return Task.CompletedTask;
+        });
 
         var output = outWriter.ToString();
         Assert.Contains("[1/2]", output);

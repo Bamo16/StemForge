@@ -205,10 +205,8 @@ public static class AudioTagger
     {
         try
         {
-            WithShareRetry(
-                filePath,
-                retryDelays,
-                () => Write(filePath, sourceInfo, presetDescriptor, toolVersion)
+            WithShareRetry(filePath, retryDelays, () =>
+                Write(filePath, sourceInfo, presetDescriptor, toolVersion)
             );
         }
         catch (Exception ex)

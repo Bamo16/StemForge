@@ -22,9 +22,8 @@ internal static partial class TitlePackaging
         do
         {
             previous = stripped;
-            stripped = Bracketed.Replace(
-                stripped,
-                match => Phrase.IsMatch(match.Groups["Content"].Value) ? string.Empty : match.Value
+            stripped = Bracketed.Replace(stripped, match =>
+                Phrase.IsMatch(match.Groups["Content"].Value) ? string.Empty : match.Value
             );
         } while (stripped != previous);
 

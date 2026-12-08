@@ -99,9 +99,10 @@ public sealed class AppSettings
             if (File.Exists(_settingsPath))
             {
                 var json = File.ReadAllText(_settingsPath);
-                var settings =
-                    JsonSerializer.Deserialize(json, AppSettingsJsonContext.Default.AppSettings)
-                    ?? new();
+                var settings = JsonSerializer.Deserialize(
+                    json,
+                    AppSettingsJsonContext.Default.AppSettings
+                ) ?? new();
                 settings.MigrateLegacyToolPaths();
                 return settings;
             }

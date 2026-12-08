@@ -145,10 +145,9 @@ public sealed record YtDlpMetadata(
         // non-DRC variant is preferred. This is not a silent substitution of a different format:
         // the suffix is a per-video index onto the same itag, and the id actually used is reported
         // back in the result.
-        var match =
-            AudioFormats?.FirstOrDefault(f =>
-                string.Equals(f.FormatId, formatId, StringComparison.Ordinal)
-            )
+        var match = AudioFormats?.FirstOrDefault(f =>
+            string.Equals(f.FormatId, formatId, StringComparison.Ordinal)
+        )
             ?? AudioFormats
                 ?.Where(f =>
                     f.Itag is { } itag

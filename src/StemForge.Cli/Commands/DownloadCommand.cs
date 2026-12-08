@@ -157,9 +157,8 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
-        using var cancellation = TwoStageCancellation.Install(
-            cts,
-            message => AppLogger.Warning("cancel", message)
+        using var cancellation = TwoStageCancellation.Install(cts, message =>
+            AppLogger.Warning("cancel", message)
         );
 
         var services = new ServiceCollection();
@@ -234,129 +233,126 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
         );
         using var logScope = ProgressLogBridge.Activate(display);
 
-        await display.RunAsync(
-            total,
-            async () =>
+        await display.RunAsync(total, async () =>
+        {
+            for (int i = 0; i < settings.Urls.Length; i++)
             {
-                for (int i = 0; i < settings.Urls.Length; i++)
+                var input = settings.Urls[i];
+
+                // Download only accepts URLs; a local file path has nothing to download.
+                if (!YtUrlHelper.TryNormalize(input, out var normalizedUrl))
                 {
-                    var input = settings.Urls[i];
+                    using var invalid = display.BeginInput(i, total, input);
+                    invalid.Complete(InputOutcome.Failed, $"not a recognized URL: {input}");
+                    results.Add(
+                        new DownloadResult(input, false, null, $"not a recognized URL: {input}")
+                    );
+                    continue;
+                }
 
-                    // Download only accepts URLs; a local file path has nothing to download.
-                    if (!YtUrlHelper.TryNormalize(input, out var normalizedUrl))
-                    {
-                        using var invalid = display.BeginInput(i, total, input);
-                        invalid.Complete(InputOutcome.Failed, $"not a recognized URL: {input}");
-                        results.Add(
-                            new DownloadResult(input, false, null, $"not a recognized URL: {input}")
-                        );
-                        continue;
-                    }
+                // Resolve metadata up front so the input is labelled with its resolved title
+                // (the eventual filename), not the raw URL, and so a bad URL or network failure
+                // is reported before any progress bar is drawn. The resolved metadata is reused
+                // by the pipeline via PreResolvedMeta.
+                Console.Error.WriteLine($"Resolving {normalizedUrl}...");
+                UrlInputResolver.Outcome resolution;
+                try
+                {
+                    resolution = await UrlInputResolver.ResolveAsync(
+                        youTubeAudio,
+                        normalizedUrl,
+                        appSettings,
+                        cts.Token
+                    );
+                }
+                catch (OperationCanceledException)
+                {
+                    using var cancelledInput = display.BeginInput(i, total, normalizedUrl);
+                    cancelledInput.Complete(InputOutcome.Cancelled, null);
+                    results.Add(new DownloadResult(normalizedUrl, false, null, "cancelled"));
+                    cancelled = true;
+                    break;
+                }
 
-                    // Resolve metadata up front so the input is labelled with its resolved title
-                    // (the eventual filename), not the raw URL, and so a bad URL or network failure
-                    // is reported before any progress bar is drawn. The resolved metadata is reused
-                    // by the pipeline via PreResolvedMeta.
-                    Console.Error.WriteLine($"Resolving {normalizedUrl}...");
-                    UrlInputResolver.Outcome resolution;
-                    try
-                    {
-                        resolution = await UrlInputResolver.ResolveAsync(
-                            youTubeAudio,
-                            normalizedUrl,
-                            appSettings,
-                            cts.Token
-                        );
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        using var cancelledInput = display.BeginInput(i, total, normalizedUrl);
-                        cancelledInput.Complete(InputOutcome.Cancelled, null);
-                        results.Add(new DownloadResult(normalizedUrl, false, null, "cancelled"));
-                        cancelled = true;
-                        break;
-                    }
+                if (!resolution.Succeeded)
+                {
+                    using var failed = display.BeginInput(i, total, normalizedUrl);
+                    var reason = resolution.FailureReason ?? "resolution failed";
+                    failed.Complete(InputOutcome.Failed, reason);
+                    results.Add(new DownloadResult(normalizedUrl, false, null, reason));
+                    continue;
+                }
 
-                    if (!resolution.Succeeded)
+                var meta = resolution.Meta!;
+
+                // Pin the source format when asked. A source that does not offer it fails
+                // this input rather than silently falling back, which is the substitution
+                // pinning exists to prevent. Checked before the download, so a miss costs
+                // nothing but the resolve.
+                if (!string.IsNullOrWhiteSpace(settings.FormatId))
+                {
+                    if (!meta.TryPinFormat(settings.FormatId, out var pinnedMeta))
                     {
-                        using var failed = display.BeginInput(i, total, normalizedUrl);
-                        var reason = resolution.FailureReason ?? "resolution failed";
-                        failed.Complete(InputOutcome.Failed, reason);
+                        var offered = meta.AudioFormats is { Count: > 0 } list
+                            ? string.Join(", ", list.Select(f => f.FormatId))
+                            : "none";
+                        var reason =
+                            $"format {settings.FormatId} is not offered by this source (offered: {offered})";
+                        using var pinFailed = display.BeginInput(i, total, normalizedUrl);
+                        pinFailed.Complete(InputOutcome.Failed, reason);
                         results.Add(new DownloadResult(normalizedUrl, false, null, reason));
                         continue;
                     }
 
-                    var meta = resolution.Meta!;
+                    meta = pinnedMeta;
+                }
 
-                    // Pin the source format when asked. A source that does not offer it fails
-                    // this input rather than silently falling back, which is the substitution
-                    // pinning exists to prevent. Checked before the download, so a miss costs
-                    // nothing but the resolve.
-                    if (!string.IsNullOrWhiteSpace(settings.FormatId))
-                    {
-                        if (!meta.TryPinFormat(settings.FormatId, out var pinnedMeta))
-                        {
-                            var offered = meta.AudioFormats is { Count: > 0 } list
-                                ? string.Join(", ", list.Select(f => f.FormatId))
-                                : "none";
-                            var reason =
-                                $"format {settings.FormatId} is not offered by this source (offered: {offered})";
-                            using var pinFailed = display.BeginInput(i, total, normalizedUrl);
-                            pinFailed.Complete(InputOutcome.Failed, reason);
-                            results.Add(new DownloadResult(normalizedUrl, false, null, reason));
-                            continue;
-                        }
+                foreach (var cookieWarning in meta.CookieWarnings ?? [])
+                    Console.Error.WriteLine($"Warning: {cookieWarning}");
 
-                        meta = pinnedMeta;
-                    }
+                // Fires regardless of the flags above, so a dead browser session is still
+                // reported when the caller passed nothing at all.
+                var premiumStatus = PremiumExpectation.Evaluate(meta, premiumExpected);
+                if (PremiumAdvisory.For(premiumStatus) is { } advisory)
+                    Console.Error.WriteLine(advisory);
 
-                    foreach (var cookieWarning in meta.CookieWarnings ?? [])
-                        Console.Error.WriteLine($"Warning: {cookieWarning}");
+                var job = new JobRecord(
+                    Id: Guid.NewGuid(),
+                    InputFilePath: null,
+                    SourceUrl: normalizedUrl,
+                    Presets: [],
+                    OutputDir: resolvedOutputDir,
+                    ModelsDir: appPaths.ModelsDirectory,
+                    StemOutputFormat: resolvedFormat,
+                    PreResolvedMeta: meta
+                );
 
-                    // Fires regardless of the flags above, so a dead browser session is still
-                    // reported when the caller passed nothing at all.
-                    var premiumStatus = PremiumExpectation.Evaluate(meta, premiumExpected);
-                    if (PremiumAdvisory.For(premiumStatus) is { } advisory)
-                        Console.Error.WriteLine(advisory);
+                using var inputProgress = display.BeginInput(i, total, resolution.Title!);
 
-                    var job = new JobRecord(
-                        Id: Guid.NewGuid(),
-                        InputFilePath: null,
-                        SourceUrl: normalizedUrl,
-                        Presets: [],
-                        OutputDir: resolvedOutputDir,
-                        ModelsDir: appPaths.ModelsDirectory,
-                        StemOutputFormat: resolvedFormat,
-                        PreResolvedMeta: meta
-                    );
+                var progress = JobProgressReporter.For(inputProgress);
 
-                    using var inputProgress = display.BeginInput(i, total, resolution.Title!);
-
-                    var progress = JobProgressReporter.For(inputProgress);
-
-                    try
-                    {
-                        var path = await pipeline.DownloadOnlyAsync(job, progress, cts.Token);
-                        succeeded++;
-                        totalFilesWritten++;
-                        inputProgress.Complete(InputOutcome.Succeeded, Path.GetFileName(path));
-                        results.Add(SucceededRow(normalizedUrl, path, meta, premiumStatus));
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        inputProgress.Complete(InputOutcome.Cancelled, null);
-                        results.Add(new DownloadResult(normalizedUrl, false, null, "cancelled"));
-                        cancelled = true;
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        inputProgress.Complete(InputOutcome.Failed, ex.Message);
-                        results.Add(new DownloadResult(normalizedUrl, false, null, ex.Message));
-                    }
+                try
+                {
+                    var path = await pipeline.DownloadOnlyAsync(job, progress, cts.Token);
+                    succeeded++;
+                    totalFilesWritten++;
+                    inputProgress.Complete(InputOutcome.Succeeded, Path.GetFileName(path));
+                    results.Add(SucceededRow(normalizedUrl, path, meta, premiumStatus));
+                }
+                catch (OperationCanceledException)
+                {
+                    inputProgress.Complete(InputOutcome.Cancelled, null);
+                    results.Add(new DownloadResult(normalizedUrl, false, null, "cancelled"));
+                    cancelled = true;
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    inputProgress.Complete(InputOutcome.Failed, ex.Message);
+                    results.Add(new DownloadResult(normalizedUrl, false, null, ex.Message));
                 }
             }
-        );
+        });
 
         if (settings.Json)
         {

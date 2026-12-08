@@ -173,8 +173,7 @@ public sealed class SeparatorDriverService(AppPaths paths) : ISeparatorDriverSer
                 "driver",
                 $"Spawning: {startInfo.FileName} {AppPaths.SeparationDriverScript}"
             );
-            _process =
-                Process.Start(startInfo)
+            _process = Process.Start(startInfo)
                 ?? throw new InvalidOperationException("Failed to start separator driver");
 
             _stdin = _process.StandardInput;

@@ -89,9 +89,8 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
 
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
-        using var cancellation = TwoStageCancellation.Install(
-            cts,
-            message => AppLogger.Warning("cancel", message)
+        using var cancellation = TwoStageCancellation.Install(cts, message =>
+            AppLogger.Warning("cancel", message)
         );
 
         var services = new ServiceCollection();
@@ -117,7 +116,10 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
 
         if (UrlInputRejectingSourceUrl(settings.Inputs, settings.SourceUrl) is { } urlInput)
         {
-            return Fail(settings, $"--source-url applies to a local file, not to the URL {urlInput}.");
+            return Fail(
+                settings,
+                $"--source-url applies to a local file, not to the URL {urlInput}."
+            );
         }
 
         // Require at least one input.
@@ -196,147 +198,142 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
         );
         using var logScope = ProgressLogBridge.Activate(display);
 
-        await display.RunAsync(
-            total,
-            async () =>
+        await display.RunAsync(total, async () =>
+        {
+            for (int i = 0; i < settings.Inputs.Length; i++)
             {
-                for (int i = 0; i < settings.Inputs.Length; i++)
+                var input = settings.Inputs[i];
+                int jobNum = i + 1;
+
+                // Build a display label and create the JobRecord.
+                JobRecord job;
+                string displayLabel;
+                string reportedInput;
+
+                if (YtUrlHelper.TryNormalize(input, out var normalizedUrl))
                 {
-                    var input = settings.Inputs[i];
-                    int jobNum = i + 1;
-
-                    // Build a display label and create the JobRecord.
-                    JobRecord job;
-                    string displayLabel;
-                    string reportedInput;
-
-                    if (YtUrlHelper.TryNormalize(input, out var normalizedUrl))
-                    {
-                        // URL input: resolve metadata up front so the input is labelled with its
-                        // resolved title (the eventual filename), not the raw URL, and so a bad URL
-                        // or network failure is reported before any progress bar is drawn. The
-                        // resolved metadata is reused by the pipeline via PreResolvedMeta.
-                        Console.Error.WriteLine($"Resolving {normalizedUrl}...");
-                        UrlInputResolver.Outcome resolution;
-                        try
-                        {
-                            resolution = await UrlInputResolver.ResolveAsync(
-                                youTubeAudio,
-                                normalizedUrl,
-                                appSettings,
-                                cts.Token
-                            );
-                        }
-                        catch (OperationCanceledException)
-                        {
-                            using var cancelledInput = display.BeginInput(i, total, normalizedUrl);
-                            cancelledInput.Complete(InputOutcome.Cancelled, null);
-                            results.Add(
-                                new SeparateResult(normalizedUrl, false, null, "cancelled")
-                            );
-                            cancelled = true;
-                            break;
-                        }
-
-                        if (!resolution.Succeeded)
-                        {
-                            using var failed = display.BeginInput(i, total, normalizedUrl);
-                            var reason = resolution.FailureReason ?? "resolution failed";
-                            failed.Complete(InputOutcome.Failed, reason);
-                            results.Add(new SeparateResult(normalizedUrl, false, null, reason));
-                            continue;
-                        }
-
-                        foreach (var cookieWarning in resolution.Meta?.CookieWarnings ?? [])
-                            Console.Error.WriteLine($"Warning: {cookieWarning}");
-
-                        reportedInput = normalizedUrl;
-                        displayLabel = resolution.Title!;
-                        job = new JobRecord(
-                            Id: Guid.NewGuid(),
-                            InputFilePath: null,
-                            SourceUrl: normalizedUrl,
-                            Presets: resolvedPresets,
-                            OutputDir: resolvedOutputDir,
-                            ModelsDir: appPaths.ModelsDirectory,
-                            StemOutputFormat: resolvedFormat,
-                            KeepSourceFile: settings.KeepSource,
-                            PreResolvedMeta: resolution.Meta,
-                            ExtractDrums: settings.ExtractDrums
-                        );
-                    }
-                    else
-                    {
-                        // Local file input — validate existence before this specific job.
-                        var resolvedPath = Path.GetFullPath(input);
-                        if (!File.Exists(resolvedPath))
-                        {
-                            using var missing = display.BeginInput(
-                                i,
-                                total,
-                                Path.GetFileName(resolvedPath)
-                            );
-                            missing.Complete(
-                                InputOutcome.Failed,
-                                $"Input file not found: {resolvedPath}"
-                            );
-                            results.Add(
-                                new SeparateResult(
-                                    resolvedPath,
-                                    false,
-                                    null,
-                                    $"Input file not found: {resolvedPath}"
-                                )
-                            );
-                            continue;
-                        }
-
-                        reportedInput = resolvedPath;
-                        displayLabel = Path.GetFileName(resolvedPath);
-                        job = new JobRecord(
-                            Id: Guid.NewGuid(),
-                            InputFilePath: resolvedPath,
-                            SourceUrl: null,
-                            Presets: resolvedPresets,
-                            OutputDir: resolvedOutputDir,
-                            ModelsDir: appPaths.ModelsDirectory,
-                            StemOutputFormat: resolvedFormat,
-                            KeepSourceFile: settings.KeepSource,
-                            ExtractDrums: settings.ExtractDrums,
-                            SourceUrlOverride: settings.SourceUrl
-                        );
-                    }
-
-                    using var inputProgress = display.BeginInput(i, total, displayLabel);
-
-                    var progress = JobProgressReporter.For(inputProgress);
-
+                    // URL input: resolve metadata up front so the input is labelled with its
+                    // resolved title (the eventual filename), not the raw URL, and so a bad URL
+                    // or network failure is reported before any progress bar is drawn. The
+                    // resolved metadata is reused by the pipeline via PreResolvedMeta.
+                    Console.Error.WriteLine($"Resolving {normalizedUrl}...");
+                    UrlInputResolver.Outcome resolution;
                     try
                     {
-                        var outputFiles = await pipeline.RunAsync(job, progress, cts.Token);
-                        succeeded++;
-                        totalFilesWritten += outputFiles.Count;
-                        inputProgress.Complete(
-                            InputOutcome.Succeeded,
-                            "file".ToQuantity(outputFiles.Count)
+                        resolution = await UrlInputResolver.ResolveAsync(
+                            youTubeAudio,
+                            normalizedUrl,
+                            appSettings,
+                            cts.Token
                         );
-                        results.Add(new SeparateResult(reportedInput, true, outputFiles, null));
                     }
                     catch (OperationCanceledException)
                     {
-                        inputProgress.Complete(InputOutcome.Cancelled, null);
-                        results.Add(new SeparateResult(reportedInput, false, null, "cancelled"));
+                        using var cancelledInput = display.BeginInput(i, total, normalizedUrl);
+                        cancelledInput.Complete(InputOutcome.Cancelled, null);
+                        results.Add(new SeparateResult(normalizedUrl, false, null, "cancelled"));
                         cancelled = true;
                         break;
                     }
-                    catch (Exception ex)
+
+                    if (!resolution.Succeeded)
                     {
-                        inputProgress.Complete(InputOutcome.Failed, ex.Message);
-                        results.Add(new SeparateResult(reportedInput, false, null, ex.Message));
+                        using var failed = display.BeginInput(i, total, normalizedUrl);
+                        var reason = resolution.FailureReason ?? "resolution failed";
+                        failed.Complete(InputOutcome.Failed, reason);
+                        results.Add(new SeparateResult(normalizedUrl, false, null, reason));
+                        continue;
                     }
+
+                    foreach (var cookieWarning in resolution.Meta?.CookieWarnings ?? [])
+                        Console.Error.WriteLine($"Warning: {cookieWarning}");
+
+                    reportedInput = normalizedUrl;
+                    displayLabel = resolution.Title!;
+                    job = new JobRecord(
+                        Id: Guid.NewGuid(),
+                        InputFilePath: null,
+                        SourceUrl: normalizedUrl,
+                        Presets: resolvedPresets,
+                        OutputDir: resolvedOutputDir,
+                        ModelsDir: appPaths.ModelsDirectory,
+                        StemOutputFormat: resolvedFormat,
+                        KeepSourceFile: settings.KeepSource,
+                        PreResolvedMeta: resolution.Meta,
+                        ExtractDrums: settings.ExtractDrums
+                    );
+                }
+                else
+                {
+                    // Local file input — validate existence before this specific job.
+                    var resolvedPath = Path.GetFullPath(input);
+                    if (!File.Exists(resolvedPath))
+                    {
+                        using var missing = display.BeginInput(
+                            i,
+                            total,
+                            Path.GetFileName(resolvedPath)
+                        );
+                        missing.Complete(
+                            InputOutcome.Failed,
+                            $"Input file not found: {resolvedPath}"
+                        );
+                        results.Add(
+                            new SeparateResult(
+                                resolvedPath,
+                                false,
+                                null,
+                                $"Input file not found: {resolvedPath}"
+                            )
+                        );
+                        continue;
+                    }
+
+                    reportedInput = resolvedPath;
+                    displayLabel = Path.GetFileName(resolvedPath);
+                    job = new JobRecord(
+                        Id: Guid.NewGuid(),
+                        InputFilePath: resolvedPath,
+                        SourceUrl: null,
+                        Presets: resolvedPresets,
+                        OutputDir: resolvedOutputDir,
+                        ModelsDir: appPaths.ModelsDirectory,
+                        StemOutputFormat: resolvedFormat,
+                        KeepSourceFile: settings.KeepSource,
+                        ExtractDrums: settings.ExtractDrums,
+                        SourceUrlOverride: settings.SourceUrl
+                    );
+                }
+
+                using var inputProgress = display.BeginInput(i, total, displayLabel);
+
+                var progress = JobProgressReporter.For(inputProgress);
+
+                try
+                {
+                    var outputFiles = await pipeline.RunAsync(job, progress, cts.Token);
+                    succeeded++;
+                    totalFilesWritten += outputFiles.Count;
+                    inputProgress.Complete(
+                        InputOutcome.Succeeded,
+                        "file".ToQuantity(outputFiles.Count)
+                    );
+                    results.Add(new SeparateResult(reportedInput, true, outputFiles, null));
+                }
+                catch (OperationCanceledException)
+                {
+                    inputProgress.Complete(InputOutcome.Cancelled, null);
+                    results.Add(new SeparateResult(reportedInput, false, null, "cancelled"));
+                    cancelled = true;
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    inputProgress.Complete(InputOutcome.Failed, ex.Message);
+                    results.Add(new SeparateResult(reportedInput, false, null, ex.Message));
                 }
             }
-        );
+        });
 
         if (display is StreamingBatchProgress stream)
         {
@@ -351,7 +348,14 @@ internal sealed class SeparateCommand : AsyncCommand<SeparateCommand.Settings>
                     : code == 2 ? "partial"
                     : "failed",
                 code,
-                [.. results.Select(r => new StreamingBatchProgress.InputResult(r.Input, r.Succeeded, r.OutputFiles, r.Error))]
+                [
+                    .. results.Select(r => new StreamingBatchProgress.InputResult(
+                        r.Input,
+                        r.Succeeded,
+                        r.OutputFiles,
+                        r.Error
+                    )),
+                ]
             );
             return code;
         }

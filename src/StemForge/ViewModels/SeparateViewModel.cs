@@ -950,8 +950,7 @@ public partial class SeparateViewModel : PageViewModelBase
 
             UrlInputError = null;
 
-            var sourceUrl =
-                _cachedUrlMeta?.SourceUrl
+            var sourceUrl = _cachedUrlMeta?.SourceUrl
                 ?? (YtUrlHelper.TryNormalize(UrlInput, out var n) ? n : UrlInput);
 
             var preResolvedMeta = _cachedUrlMeta;

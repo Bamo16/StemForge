@@ -46,9 +46,8 @@ public sealed class PremiumFormatsTests
     [Fact]
     public void IsPremium_SourceWhoseOnlyGatedFormatIsWorseThanFree_HasNoPremiumFormats()
     {
-        Assert.All(
-            _noPremiumAudio,
-            f => Assert.False(PremiumFormats.IsPremium(f, _noPremiumAudio, "youtube"))
+        Assert.All(_noPremiumAudio, f =>
+            Assert.False(PremiumFormats.IsPremium(f, _noPremiumAudio, "youtube"))
         );
     }
 

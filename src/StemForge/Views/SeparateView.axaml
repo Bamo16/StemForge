@@ -1,13 +1,16 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:StemForge.ViewModels"
-             xmlns:controls="using:StemForge.Controls"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1044" d:DesignHeight="720"
-             x:Class="StemForge.Views.SeparateView"
-             x:DataType="vm:SeparateViewModel">
-
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:StemForge.ViewModels"
+    xmlns:controls="using:StemForge.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="1044"
+    d:DesignHeight="720"
+    x:Class="StemForge.Views.SeparateView"
+    x:DataType="vm:SeparateViewModel"
+>
     <UserControl.Styles>
         <!-- ===== Mode toggle pill ===== -->
         <Style Selector="Border.modePillHost">
@@ -202,7 +205,6 @@
             <Setter Property="Background" Value="{DynamicResource AccentMedBgBrush}" />
         </Style>
 
-
         <!-- Format picker toggle link -->
         <Style Selector="Button.fmtToggle">
             <Setter Property="Background" Value="Transparent" />
@@ -229,85 +231,117 @@
 
     <!-- Row heights mirror tokens in Styles/Tokens.axaml: ToolbarHeight=50, FooterBarHeight=56. -->
     <Grid RowDefinitions="50,Auto,*,56">
-
         <!-- ===== Toolbar ===== -->
-        <Border Grid.Row="0"
-                Background="{DynamicResource Bg1Brush}"
-                BorderBrush="{DynamicResource Bg3Brush}"
-                BorderThickness="0,0,0,1"
-                Padding="20,0">
+        <Border
+            Grid.Row="0"
+            Background="{DynamicResource Bg1Brush}"
+            BorderBrush="{DynamicResource Bg3Brush}"
+            BorderThickness="0,0,0,1"
+            Padding="20,0"
+        >
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0"
-                           Classes="h1"
-                           Text="{Binding Title}"
-                           VerticalAlignment="Center" />
+                <TextBlock
+                    Grid.Column="0"
+                    Classes="h1"
+                    Text="{Binding Title}"
+                    VerticalAlignment="Center"
+                />
                 <Border Grid.Column="1" Classes="modePillHost" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="1">
-                        <Button Classes="modeTab"
-                                Classes.active="{Binding IsBuiltInMode}"
-                                Command="{Binding SetModeCommand}"
-                                CommandParameter="BuiltIn"
-                                Content="Built-in" />
-                        <Button Classes="modeTab"
-                                Classes.active="{Binding IsMyPresetsMode}"
-                                Command="{Binding SetModeCommand}"
-                                CommandParameter="MyPresets"
-                                Content="My Presets" />
+                        <Button
+                            Classes="modeTab"
+                            Classes.active="{Binding IsBuiltInMode}"
+                            Command="{Binding SetModeCommand}"
+                            CommandParameter="BuiltIn"
+                            Content="Built-in"
+                        />
+                        <Button
+                            Classes="modeTab"
+                            Classes.active="{Binding IsMyPresetsMode}"
+                            Command="{Binding SetModeCommand}"
+                            CommandParameter="MyPresets"
+                            Content="My Presets"
+                        />
                     </StackPanel>
                 </Border>
             </Grid>
         </Border>
 
         <!-- ===== Input bar ===== -->
-        <Border Grid.Row="1"
-                Background="{DynamicResource Bg1Brush}"
-                BorderBrush="{DynamicResource Bg3Brush}"
-                BorderThickness="0,0,0,1"
-                Padding="20,12">
+        <Border
+            Grid.Row="1"
+            Background="{DynamicResource Bg1Brush}"
+            BorderBrush="{DynamicResource Bg3Brush}"
+            BorderThickness="0,0,0,1"
+            Padding="20,12"
+        >
             <Grid ColumnDefinitions="*,Auto,1.2*" ColumnSpacing="12">
-
                 <!-- Drop zone column: zone + inline blocked-message stack -->
                 <StackPanel Grid.Column="0" Spacing="6">
-                    <Border Classes="dropZone"
-                            Classes.disabled="{Binding !IsLocalInputEnabled}"
-                            IsEnabled="{Binding IsLocalInputEnabled}"
-                            x:Name="DropZone"
-                            DragDrop.AllowDrop="True"
-                            PointerPressed="OnDropZoneClicked">
+                    <Border
+                        Classes="dropZone"
+                        Classes.disabled="{Binding !IsLocalInputEnabled}"
+                        IsEnabled="{Binding IsLocalInputEnabled}"
+                        x:Name="DropZone"
+                        DragDrop.AllowDrop="True"
+                        PointerPressed="OnDropZoneClicked"
+                    >
                         <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <!-- Empty state -->
-                            <StackPanel Orientation="Horizontal" Spacing="10"
-                                        IsVisible="{Binding !HasInputFile}">
-                                <Path Data="M8 2 V10 M5 7 L8 10 L11 7 M2 11 V13 A1 1 0 0 0 3 14 H13 A1 1 0 0 0 14 13 V11"
-                                      Width="16" Height="16" Stretch="None"
-                                      Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.5"
-                                      StrokeLineCap="Round" StrokeJoin="Round" />
-                                <TextBlock VerticalAlignment="Center" FontSize="13"
-                                           Foreground="{DynamicResource TextSecondaryBrush}">
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="10"
+                                IsVisible="{Binding !HasInputFile}"
+                            >
+                                <Path
+                                    Data="M8 2 V10 M5 7 L8 10 L11 7 M2 11 V13 A1 1 0 0 0 3 14 H13 A1 1 0 0 0 14 13 V11"
+                                    Width="16"
+                                    Height="16"
+                                    Stretch="None"
+                                    Stroke="{DynamicResource TextSecondaryBrush}"
+                                    StrokeThickness="1.5"
+                                    StrokeLineCap="Round"
+                                    StrokeJoin="Round"
+                                />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                >
                                     <Run Text="Drop audio file, or " />
                                     <Run Text="browse" Foreground="{DynamicResource AccentBrush}" />
                                 </TextBlock>
                             </StackPanel>
                             <!-- File selected state -->
-                            <StackPanel Orientation="Horizontal" Spacing="8"
-                                        IsVisible="{Binding HasInputFile}">
-                                <TextBlock Classes="mono"
-                                           Text="{Binding InputFileName}"
-                                           FontSize="12"
-                                           Foreground="{DynamicResource TextPrimaryBrush}"
-                                           VerticalAlignment="Center" />
-                                <Button Classes="ghost"
-                                        Content="×"
-                                        Command="{Binding ClearInputCommand}"
-                                        FontSize="16"
-                                        Padding="4,0"
-                                        VerticalAlignment="Center" />
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                IsVisible="{Binding HasInputFile}"
+                            >
+                                <TextBlock
+                                    Classes="mono"
+                                    Text="{Binding InputFileName}"
+                                    FontSize="12"
+                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                    VerticalAlignment="Center"
+                                />
+                                <Button
+                                    Classes="ghost"
+                                    Content="×"
+                                    Command="{Binding ClearInputCommand}"
+                                    FontSize="16"
+                                    Padding="4,0"
+                                    VerticalAlignment="Center"
+                                />
                             </StackPanel>
                         </Panel>
                     </Border>
                     <!-- Local file chips row -->
-                    <StackPanel Orientation="Horizontal" Spacing="6"
-                                IsVisible="{Binding ShowLocalChips}">
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="6"
+                        IsVisible="{Binding ShowLocalChips}"
+                    >
                         <Border Classes="tag" IsVisible="{Binding HasLocalCodec}">
                             <TextBlock Text="{Binding LocalCodec}" />
                         </Border>
@@ -322,86 +356,124 @@
                         </Border>
                     </StackPanel>
                     <!-- Inline blocked message + wizard link -->
-                    <StackPanel Orientation="Horizontal" Spacing="6"
-                                IsVisible="{Binding ShowLocalBlockedMessage}">
-                        <TextBlock Text="{Binding LocalInputBlockedMessage}"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource ErrorBrush}"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap" />
-                        <Button Classes="fmtToggle"
-                                Content="Re-run setup wizard"
-                                Command="{Binding ShowWizardCommand}" />
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="6"
+                        IsVisible="{Binding ShowLocalBlockedMessage}"
+                    >
+                        <TextBlock
+                            Text="{Binding LocalInputBlockedMessage}"
+                            FontSize="11"
+                            Foreground="{DynamicResource ErrorBrush}"
+                            VerticalAlignment="Center"
+                            TextWrapping="Wrap"
+                        />
+                        <Button
+                            Classes="fmtToggle"
+                            Content="Re-run setup wizard"
+                            Command="{Binding ShowWizardCommand}"
+                        />
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock Grid.Column="1" Text="or"
-                           FontSize="12"
-                           Foreground="{DynamicResource TextSecondaryBrush}"
-                           VerticalAlignment="Center" />
+                <TextBlock
+                    Grid.Column="1"
+                    Text="or"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondaryBrush}"
+                    VerticalAlignment="Center"
+                />
 
                 <!-- URL field -->
                 <StackPanel Grid.Column="2" x:Name="UrlColumnStack" Spacing="6">
-                    <Border Classes="urlField"
-                            Classes.urlDisabled="{Binding !IsUrlInputEnabled}"
-                            IsEnabled="{Binding IsUrlInputEnabled}">
+                    <Border
+                        Classes="urlField"
+                        Classes.urlDisabled="{Binding !IsUrlInputEnabled}"
+                        IsEnabled="{Binding IsUrlInputEnabled}"
+                    >
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                            <Path Grid.Column="0"
-                                  Data="M5.5 8.5 L8.5 5.5 M6.5 4.5 L7.8 3.2 A2.5 2.5 0 0 1 11.34 6.74 L10 8.1 M4 5.9 L2.66 7.26 A2.5 2.5 0 0 0 6.2 10.8 L7.5 9.5"
-                                  Width="14" Height="14" Stretch="None"
-                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.3"
-                                  StrokeLineCap="Round"
-                                  VerticalAlignment="Center" />
-                            <TextBox Grid.Column="1"
-                                     Text="{Binding UrlInput, Mode=TwoWay}"
-                                     PlaceholderText="Paste YouTube / yt-dlp URL…"
-                                     VerticalContentAlignment="Center" />
+                            <Path
+                                Grid.Column="0"
+                                Data="M5.5 8.5 L8.5 5.5 M6.5 4.5 L7.8 3.2 A2.5 2.5 0 0 1 11.34 6.74 L10 8.1 M4 5.9 L2.66 7.26 A2.5 2.5 0 0 0 6.2 10.8 L7.5 9.5"
+                                Width="14"
+                                Height="14"
+                                Stretch="None"
+                                Stroke="{DynamicResource TextSecondaryBrush}"
+                                StrokeThickness="1.3"
+                                StrokeLineCap="Round"
+                                VerticalAlignment="Center"
+                            />
+                            <TextBox
+                                Grid.Column="1"
+                                Text="{Binding UrlInput, Mode=TwoWay}"
+                                PlaceholderText="Paste YouTube / yt-dlp URL…"
+                                VerticalContentAlignment="Center"
+                            />
                         </Grid>
                     </Border>
                     <!-- Inline blocked message + wizard link (shown when URL prereqs missing) -->
-                    <StackPanel Orientation="Horizontal" Spacing="6"
-                                IsVisible="{Binding ShowUrlBlockedMessage}">
-                        <TextBlock Text="{Binding UrlInputBlockedMessage}"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource ErrorBrush}"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap" />
-                        <Button Classes="fmtToggle"
-                                Content="Re-run setup wizard"
-                                Command="{Binding ShowWizardCommand}" />
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="6"
+                        IsVisible="{Binding ShowUrlBlockedMessage}"
+                    >
+                        <TextBlock
+                            Text="{Binding UrlInputBlockedMessage}"
+                            FontSize="11"
+                            Foreground="{DynamicResource ErrorBrush}"
+                            VerticalAlignment="Center"
+                            TextWrapping="Wrap"
+                        />
+                        <Button
+                            Classes="fmtToggle"
+                            Content="Re-run setup wizard"
+                            Command="{Binding ShowWizardCommand}"
+                        />
                     </StackPanel>
                     <!-- URL validation error -->
-                    <TextBlock Text="{Binding UrlInputError}"
-                               IsVisible="{Binding HasUrlInputError}"
-                               FontSize="11"
-                               Foreground="{DynamicResource ErrorBrush}" />
+                    <TextBlock
+                        Text="{Binding UrlInputError}"
+                        IsVisible="{Binding HasUrlInputError}"
+                        FontSize="11"
+                        Foreground="{DynamicResource ErrorBrush}"
+                    />
 
                     <!-- Format status row -->
                     <Panel IsVisible="{Binding ShowUrlFormatRow}">
                         <!-- Checking state: spinner arc + label -->
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    IsVisible="{Binding IsCheckingUrl}"
-                                    VerticalAlignment="Center">
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            IsVisible="{Binding IsCheckingUrl}"
+                            VerticalAlignment="Center"
+                        >
                             <Panel Width="14" Height="14" VerticalAlignment="Center">
-                                <Ellipse Width="14" Height="14"
-                                         Stroke="{DynamicResource Bg3Brush}"
-                                         StrokeThickness="1.5"
-                                         IsHitTestVisible="False" />
-                                <Path Data="M 7,1 A 6,6 0 1 1 1,7"
-                                      Stroke="{DynamicResource AccentBrush}"
-                                      StrokeThickness="1.5"
-                                      StrokeLineCap="Round"
-                                      Stretch="None"
-                                      RenderTransformOrigin="50%,50%">
+                                <Ellipse
+                                    Width="14"
+                                    Height="14"
+                                    Stroke="{DynamicResource Bg3Brush}"
+                                    StrokeThickness="1.5"
+                                    IsHitTestVisible="False"
+                                />
+                                <Path
+                                    Data="M 7,1 A 6,6 0 1 1 1,7"
+                                    Stroke="{DynamicResource AccentBrush}"
+                                    StrokeThickness="1.5"
+                                    StrokeLineCap="Round"
+                                    Stretch="None"
+                                    RenderTransformOrigin="50%,50%"
+                                >
                                     <Path.RenderTransform>
                                         <RotateTransform Angle="{Binding SpinnerAngle}" />
                                     </Path.RenderTransform>
                                 </Path>
                             </Panel>
-                            <TextBlock Text="Resolving format…"
-                                       FontSize="11"
-                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                       VerticalAlignment="Center" />
+                            <TextBlock
+                                Text="Resolving format…"
+                                FontSize="11"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
+                                VerticalAlignment="Center"
+                            />
                         </StackPanel>
 
                         <!-- Resolved state: title plus chips. A Grid rather than a horizontal
@@ -409,25 +481,31 @@
                         title plus a full set of chips pushed the row past the window and produced
                         a horizontal scrollbar. Here the title takes whatever is left after the
                         chips have claimed their natural width, and ellipsizes into it. -->
-                        <Grid ColumnDefinitions="*,Auto"
-                              IsVisible="{Binding HasUrlTitle}"
-                              VerticalAlignment="Center">
+                        <Grid
+                            ColumnDefinitions="*,Auto"
+                            IsVisible="{Binding HasUrlTitle}"
+                            VerticalAlignment="Center"
+                        >
                             <!-- No info icon on this one: the ellipsis is itself the signal that
                             there is more to see, so the tooltip needs no separate affordance
                             (see ADR 0001). -->
-                            <TextBlock Grid.Column="0"
-                                       Text="{Binding UrlTitle}"
-                                       FontSize="11"
-                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                       TextTrimming="CharacterEllipsis"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,6,0"
-                                       ToolTip.Tip="{Binding UrlTitle}" />
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="{Binding UrlTitle}"
+                                FontSize="11"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
+                                TextTrimming="CharacterEllipsis"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0"
+                                ToolTip.Tip="{Binding UrlTitle}"
+                            />
 
-                            <StackPanel Grid.Column="1"
-                                        Orientation="Horizontal"
-                                        Spacing="6"
-                                        VerticalAlignment="Center">
+                            <StackPanel
+                                Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                VerticalAlignment="Center"
+                            >
                                 <Border Classes="tag" IsVisible="{Binding HasUrlCodec}">
                                     <TextBlock Text="{Binding UrlCodec}" />
                                 </Border>
@@ -445,33 +523,42 @@
                                 tag must never be the thing carrying the meaning, since an
                                 indicator you have to notice is missing is what failed before.
                                 Only appears when a cookie source is configured (ADR 0013). -->
-                                <controls:YouTubePremiumBadge IsVisible="{Binding HasPremiumFormat}"
-                                                              Width="58" Height="12"
-                                                              VerticalAlignment="Center" />
+                                <controls:YouTubePremiumBadge
+                                    IsVisible="{Binding HasPremiumFormat}"
+                                    Width="58"
+                                    Height="12"
+                                    VerticalAlignment="Center"
+                                />
 
                                 <!-- Session is provably signed in, but this source has nothing
                                 better than its free formats. Says nothing about cookies, because
                                 they are demonstrably fine. -->
-                                <Border Classes="premiumNote"
-                                        IsVisible="{Binding HasNoPremiumAudio}"
-                                        ToolTip.Tip="{Binding PremiumAdvisoryMessage}">
+                                <Border
+                                    Classes="premiumNote"
+                                    IsVisible="{Binding HasNoPremiumAudio}"
+                                    ToolTip.Tip="{Binding PremiumAdvisoryMessage}"
+                                >
                                     <TextBlock Classes="premiumNoteText" Text="No Premium audio" />
                                 </Border>
 
                                 <!-- A premium format is on offer but the user picked a different
                                 one in the format picker. A note, not a warning: nothing is wrong
                                 and there is nothing to fix. -->
-                                <Border Classes="premiumNote"
-                                        IsVisible="{Binding HasPremiumNotSelected}"
-                                        ToolTip.Tip="{Binding PremiumAdvisoryMessage}">
+                                <Border
+                                    Classes="premiumNote"
+                                    IsVisible="{Binding HasPremiumNotSelected}"
+                                    ToolTip.Tip="{Binding PremiumAdvisoryMessage}"
+                                >
                                     <TextBlock Classes="premiumNoteText" Text="Premium available" />
                                 </Border>
 
                                 <!-- Not a YouTube Music track entity, so there was no premium
                                 ladder to expect. -->
-                                <Border Classes="premiumNote"
-                                        IsVisible="{Binding HasNoPremiumLadder}"
-                                        ToolTip.Tip="{Binding PremiumAdvisoryMessage}">
+                                <Border
+                                    Classes="premiumNote"
+                                    IsVisible="{Binding HasNoPremiumLadder}"
+                                    ToolTip.Tip="{Binding PremiumAdvisoryMessage}"
+                                >
                                     <TextBlock Classes="premiumNoteText" Text="Video upload" />
                                 </Border>
 
@@ -479,32 +566,44 @@
                                 differs: re-authenticate, versus check which profile or account
                                 the cookies come from. Amber rather than red: the download still
                                 succeeds. -->
-                                <Border Classes="premiumWarn"
-                                        IsVisible="{Binding HasNotSignedIn}"
-                                        ToolTip.Tip="{Binding PremiumAdvisoryMessage}">
+                                <Border
+                                    Classes="premiumWarn"
+                                    IsVisible="{Binding HasNotSignedIn}"
+                                    ToolTip.Tip="{Binding PremiumAdvisoryMessage}"
+                                >
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Path Classes="warnGlyph" />
                                         <TextBlock Classes="premiumWarnText" Text="Not signed in" />
                                     </StackPanel>
                                 </Border>
 
-                                <Border Classes="premiumWarn"
-                                        IsVisible="{Binding HasAccountNotPremium}"
-                                        ToolTip.Tip="{Binding PremiumAdvisoryMessage}">
+                                <Border
+                                    Classes="premiumWarn"
+                                    IsVisible="{Binding HasAccountNotPremium}"
+                                    ToolTip.Tip="{Binding PremiumAdvisoryMessage}"
+                                >
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Path Classes="warnGlyph" />
-                                        <TextBlock Classes="premiumWarnText" Text="No Premium on account" />
+                                        <TextBlock
+                                            Classes="premiumWarnText"
+                                            Text="No Premium on account"
+                                        />
                                     </StackPanel>
                                 </Border>
 
                                 <!-- yt-dlp reported the cookie source unusable but still resolved,
                                 so the cookies were not used (#76). -->
-                                <Border Classes="premiumWarn"
-                                        IsVisible="{Binding HasUrlCookieWarning}"
-                                        ToolTip.Tip="{Binding UrlCookieWarning}">
+                                <Border
+                                    Classes="premiumWarn"
+                                    IsVisible="{Binding HasUrlCookieWarning}"
+                                    ToolTip.Tip="{Binding UrlCookieWarning}"
+                                >
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <Path Classes="warnGlyph" />
-                                        <TextBlock Classes="premiumWarnText" Text="Cookies not used" />
+                                        <TextBlock
+                                            Classes="premiumWarnText"
+                                            Text="Cookies not used"
+                                        />
                                     </StackPanel>
                                 </Border>
 
@@ -512,51 +611,67 @@
                                 showing; the states are mutually exclusive. Per ADR 0001 the
                                 tooltip hangs off the icon rather than the chip, so users can see
                                 there is something to hover. -->
-                                <Border Classes="infoIcon"
-                                        IsVisible="{Binding HasPremiumAdvisory}"
-                                        ToolTip.Tip="{Binding PremiumAdvisoryMessage}">
-                                    <TextBlock Text="i"
-                                               FontSize="9"
-                                               FontStyle="Italic"
-                                               FontWeight="SemiBold"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"
-                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Border
+                                    Classes="infoIcon"
+                                    IsVisible="{Binding HasPremiumAdvisory}"
+                                    ToolTip.Tip="{Binding PremiumAdvisoryMessage}"
+                                >
+                                    <TextBlock
+                                        Text="i"
+                                        FontSize="9"
+                                        FontStyle="Italic"
+                                        FontWeight="SemiBold"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                    />
                                 </Border>
                             </StackPanel>
                         </Grid>
 
                         <!-- Error state -->
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    IsVisible="{Binding HasUrlFetchError}"
-                                    VerticalAlignment="Center">
-                            <Path Data="M 7 1 L 13 12 L 1 12 Z M 7 5 L 7 8 M 7 10 L 7 10.5"
-                                  Stroke="{DynamicResource ErrorBrush}"
-                                  StrokeThickness="1.3"
-                                  StrokeLineCap="Round"
-                                  StrokeJoin="Round"
-                                  Width="14" Height="14"
-                                  Stretch="None"
-                                  VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding UrlFetchError}"
-                                       FontSize="11"
-                                       Foreground="{DynamicResource ErrorBrush}"
-                                       VerticalAlignment="Center" />
-                            <Button Classes="ghost"
-                                    Content="Retry"
-                                    Command="{Binding RetryFetchCommand}"
-                                    FontSize="11"
-                                    Padding="4,1"
-                                    VerticalAlignment="Center" />
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            IsVisible="{Binding HasUrlFetchError}"
+                            VerticalAlignment="Center"
+                        >
+                            <Path
+                                Data="M 7 1 L 13 12 L 1 12 Z M 7 5 L 7 8 M 7 10 L 7 10.5"
+                                Stroke="{DynamicResource ErrorBrush}"
+                                StrokeThickness="1.3"
+                                StrokeLineCap="Round"
+                                StrokeJoin="Round"
+                                Width="14"
+                                Height="14"
+                                Stretch="None"
+                                VerticalAlignment="Center"
+                            />
+                            <TextBlock
+                                Text="{Binding UrlFetchError}"
+                                FontSize="11"
+                                Foreground="{DynamicResource ErrorBrush}"
+                                VerticalAlignment="Center"
+                            />
+                            <Button
+                                Classes="ghost"
+                                Content="Retry"
+                                Command="{Binding RetryFetchCommand}"
+                                FontSize="11"
+                                Padding="4,1"
+                                VerticalAlignment="Center"
+                            />
                         </StackPanel>
                     </Panel>
 
                     <!-- Format picker toggle (separate line, accent link) -->
-                    <Button Classes="fmtToggle"
-                            x:Name="FormatPickerAnchor"
-                            IsVisible="{Binding HasFormatPicker}"
-                            Command="{Binding ToggleFormatPickerCommand}"
-                            Content="{Binding FormatPickerToggleLabel}" />
+                    <Button
+                        Classes="fmtToggle"
+                        x:Name="FormatPickerAnchor"
+                        IsVisible="{Binding HasFormatPicker}"
+                        Command="{Binding ToggleFormatPickerCommand}"
+                        Content="{Binding FormatPickerToggleLabel}"
+                    />
                 </StackPanel>
             </Grid>
         </Border>
@@ -564,93 +679,138 @@
         <!-- ===== Format picker overlay — in-window, sits above content row.
         RowSpan=4 + Top/Left alignment makes the layout slot the entire grid so the
         code-behind can position it precisely under FormatPickerAnchor via Margin. ===== -->
-        <Border Grid.Row="0" Grid.RowSpan="4"
-                x:Name="FormatPickerOverlay"
-                IsVisible="{Binding IsFormatPickerOpen}"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Top"
-                Width="470"
-                ZIndex="10"
-                Background="{DynamicResource Bg2Brush}"
-                BorderBrush="{DynamicResource Bg3Brush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="6,6"
-                BoxShadow="0 8 32 0 #C8000000, 0 0 0 1 #22FFFFFF">
+        <Border
+            Grid.Row="0"
+            Grid.RowSpan="4"
+            x:Name="FormatPickerOverlay"
+            IsVisible="{Binding IsFormatPickerOpen}"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Width="470"
+            ZIndex="10"
+            Background="{DynamicResource Bg2Brush}"
+            BorderBrush="{DynamicResource Bg3Brush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="6,6"
+            BoxShadow="0 8 32 0 #C8000000, 0 0 0 1 #22FFFFFF"
+        >
             <StackPanel>
                 <!-- Column headers -->
-                <Grid ColumnDefinitions="40,56,68,60,*,82,40" ColumnSpacing="8"
-                      Margin="6,0,6,4">
-                    <TextBlock Grid.Column="0" Text="ID"
-                               Classes="sectionLabel"
-                               FontSize="9" LetterSpacing="1" />
-                    <TextBlock Grid.Column="1" Text="CODEC"
-                               Classes="sectionLabel"
-                               FontSize="9" LetterSpacing="1" />
-                    <TextBlock Grid.Column="2" Text="BITRATE"
-                               Classes="sectionLabel"
-                               FontSize="9" LetterSpacing="1" />
-                    <TextBlock Grid.Column="3" Text="SR"
-                               Classes="sectionLabel"
-                               FontSize="9" LetterSpacing="1" />
-                    <TextBlock Grid.Column="4" Text="NOTE"
-                               Classes="sectionLabel"
-                               FontSize="9" LetterSpacing="1" />
+                <Grid ColumnDefinitions="40,56,68,60,*,82,40" ColumnSpacing="8" Margin="6,0,6,4">
+                    <TextBlock
+                        Grid.Column="0"
+                        Text="ID"
+                        Classes="sectionLabel"
+                        FontSize="9"
+                        LetterSpacing="1"
+                    />
+                    <TextBlock
+                        Grid.Column="1"
+                        Text="CODEC"
+                        Classes="sectionLabel"
+                        FontSize="9"
+                        LetterSpacing="1"
+                    />
+                    <TextBlock
+                        Grid.Column="2"
+                        Text="BITRATE"
+                        Classes="sectionLabel"
+                        FontSize="9"
+                        LetterSpacing="1"
+                    />
+                    <TextBlock
+                        Grid.Column="3"
+                        Text="SR"
+                        Classes="sectionLabel"
+                        FontSize="9"
+                        LetterSpacing="1"
+                    />
+                    <TextBlock
+                        Grid.Column="4"
+                        Text="NOTE"
+                        Classes="sectionLabel"
+                        FontSize="9"
+                        LetterSpacing="1"
+                    />
                 </Grid>
 
                 <!-- Format rows -->
                 <ItemsControl ItemsSource="{Binding FormatPickerItems}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:FormatPickerItem">
-                            <Border Classes="fmtRow"
-                                    Classes.selected="{Binding IsSelected}"
-                                    PointerPressed="OnFormatRowClicked">
+                            <Border
+                                Classes="fmtRow"
+                                Classes.selected="{Binding IsSelected}"
+                                PointerPressed="OnFormatRowClicked"
+                            >
                                 <Grid ColumnDefinitions="40,56,68,60,*,82,40" ColumnSpacing="8">
-                                    <TextBlock Grid.Column="0"
-                                               Text="{Binding FormatId}"
-                                               Classes="mono"
-                                               FontSize="11"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                               VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <Border Grid.Column="1" Classes="tag" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Codec}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   MaxWidth="56" />
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        Text="{Binding FormatId}"
+                                        Classes="mono"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                        VerticalAlignment="Center"
+                                        TextTrimming="CharacterEllipsis"
+                                    />
+                                    <Border
+                                        Grid.Column="1"
+                                        Classes="tag"
+                                        VerticalAlignment="Center"
+                                    >
+                                        <TextBlock
+                                            Text="{Binding Codec}"
+                                            TextTrimming="CharacterEllipsis"
+                                            MaxWidth="56"
+                                        />
                                     </Border>
-                                    <TextBlock Grid.Column="2"
-                                               Text="{Binding Bitrate}"
-                                               Classes="mono"
-                                               FontSize="11"
-                                               Foreground="{DynamicResource TextPrimaryBrush}"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="3"
-                                               Text="{Binding SampleRate}"
-                                               Classes="mono"
-                                               FontSize="11"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="4"
-                                               Text="{Binding FormatNote}"
-                                               FontSize="10"
-                                               Foreground="{DynamicResource TextPlaceholderBrush}"
-                                               VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <controls:YouTubePremiumBadge Grid.Column="5"
-                                                                  IsVisible="{Binding IsYtPremium}"
-                                                                  Width="58" Height="12"
-                                                                  HorizontalAlignment="Left"
-                                                                  VerticalAlignment="Center" />
-                                    <Border Grid.Column="6"
-                                            IsVisible="{Binding IsAutoRecommended}"
-                                            Background="{DynamicResource AccentDimBgBrush}"
-                                            CornerRadius="3"
-                                            Padding="5,2"
-                                            VerticalAlignment="Center">
-                                        <TextBlock Text="Auto"
-                                                   FontSize="9"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        Text="{Binding Bitrate}"
+                                        Classes="mono"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TextPrimaryBrush}"
+                                        VerticalAlignment="Center"
+                                    />
+                                    <TextBlock
+                                        Grid.Column="3"
+                                        Text="{Binding SampleRate}"
+                                        Classes="mono"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                        VerticalAlignment="Center"
+                                    />
+                                    <TextBlock
+                                        Grid.Column="4"
+                                        Text="{Binding FormatNote}"
+                                        FontSize="10"
+                                        Foreground="{DynamicResource TextPlaceholderBrush}"
+                                        VerticalAlignment="Center"
+                                        TextTrimming="CharacterEllipsis"
+                                    />
+                                    <controls:YouTubePremiumBadge
+                                        Grid.Column="5"
+                                        IsVisible="{Binding IsYtPremium}"
+                                        Width="58"
+                                        Height="12"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                    />
+                                    <Border
+                                        Grid.Column="6"
+                                        IsVisible="{Binding IsAutoRecommended}"
+                                        Background="{DynamicResource AccentDimBgBrush}"
+                                        CornerRadius="3"
+                                        Padding="5,2"
+                                        VerticalAlignment="Center"
+                                    >
+                                        <TextBlock
+                                            Text="Auto"
+                                            FontSize="9"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource AccentBrush}"
+                                        />
                                     </Border>
                                 </Grid>
                             </Border>
@@ -664,8 +824,10 @@
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
             <Grid Margin="20,16,20,16">
                 <!-- Built-in presets -->
-                <ItemsControl ItemsSource="{Binding Categories}"
-                              IsVisible="{Binding IsBuiltInMode}">
+                <ItemsControl
+                    ItemsSource="{Binding Categories}"
+                    IsVisible="{Binding IsBuiltInMode}"
+                >
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Orientation="Vertical" Spacing="14" />
@@ -676,12 +838,17 @@
                             <StackPanel Spacing="8">
                                 <!-- Category header -->
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border Width="3" Height="14"
-                                            Background="{Binding AccentBrush}"
-                                            CornerRadius="2" />
-                                    <TextBlock Classes="sectionLabel"
-                                               Text="{Binding Label}"
-                                               VerticalAlignment="Center" />
+                                    <Border
+                                        Width="3"
+                                        Height="14"
+                                        Background="{Binding AccentBrush}"
+                                        CornerRadius="2"
+                                    />
+                                    <TextBlock
+                                        Classes="sectionLabel"
+                                        Text="{Binding Label}"
+                                        VerticalAlignment="Center"
+                                    />
                                 </StackPanel>
 
                                 <!-- 2-column preset grid -->
@@ -693,48 +860,71 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="vm:PresetItemViewModel">
-                                            <Border Classes="preset"
-                                                    Classes.selected="{Binding IsSelected}"
-                                                    Margin="0,0,7,7"
-                                                    PointerPressed="OnPresetCardClicked">
+                                            <Border
+                                                Classes="preset"
+                                                Classes.selected="{Binding IsSelected}"
+                                                Margin="0,0,7,7"
+                                                PointerPressed="OnPresetCardClicked"
+                                            >
                                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                                     <!-- Checkbox -->
                                                     <Border Grid.Column="0" Classes="checkbox">
-                                                        <Path Data="M1 4 L4 7 L9 1"
-                                                              Stroke="White" StrokeThickness="1.5"
-                                                              StrokeLineCap="Round" StrokeJoin="Round"
-                                                              Stretch="None"
-                                                              Width="10" Height="8"
-                                                              HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                              IsVisible="{Binding IsSelected}" />
+                                                        <Path
+                                                            Data="M1 4 L4 7 L9 1"
+                                                            Stroke="White"
+                                                            StrokeThickness="1.5"
+                                                            StrokeLineCap="Round"
+                                                            StrokeJoin="Round"
+                                                            Stretch="None"
+                                                            Width="10"
+                                                            Height="8"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            IsVisible="{Binding IsSelected}"
+                                                        />
                                                     </Border>
 
                                                     <!-- Body -->
                                                     <StackPanel Grid.Column="1" Spacing="2">
-                                                        <TextBlock Classes="presetName" Text="{Binding Label}" />
-                                                        <TextBlock Text="{Binding Description}"
-                                                                   FontSize="11"
-                                                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                                                   TextWrapping="Wrap" />
-                                                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,4,0,0">
+                                                        <TextBlock
+                                                            Classes="presetName"
+                                                            Text="{Binding Label}"
+                                                        />
+                                                        <TextBlock
+                                                            Text="{Binding Description}"
+                                                            FontSize="11"
+                                                            Foreground="{DynamicResource TextSecondaryBrush}"
+                                                            TextWrapping="Wrap"
+                                                        />
+                                                        <StackPanel
+                                                            Orientation="Horizontal"
+                                                            Spacing="5"
+                                                            Margin="0,4,0,0"
+                                                        >
                                                             <Border Classes="tag">
                                                                 <ToolTip.Tip>
-                                                                    <StackPanel Spacing="4"
-                                                                                IsVisible="{Binding HasModelsList}">
-                                                                        <TextBlock Text="MODELS"
-                                                                                   FontSize="9"
-                                                                                   FontWeight="SemiBold"
-                                                                                   Foreground="{DynamicResource AccentBrush}"
-                                                                                   Margin="0,0,0,4"
-                                                                                   LetterSpacing="1" />
+                                                                    <StackPanel
+                                                                        Spacing="4"
+                                                                        IsVisible="{Binding HasModelsList}"
+                                                                    >
+                                                                        <TextBlock
+                                                                            Text="MODELS"
+                                                                            FontSize="9"
+                                                                            FontWeight="SemiBold"
+                                                                            Foreground="{DynamicResource AccentBrush}"
+                                                                            Margin="0,0,0,4"
+                                                                            LetterSpacing="1"
+                                                                        />
                                                                         <ItemsControl ItemsSource="{Binding ModelsList}">
                                                                             <ItemsControl.ItemTemplate>
                                                                                 <DataTemplate>
-                                                                                    <TextBlock Text="{Binding}"
-                                                                                               FontSize="11"
-                                                                                               FontFamily="{DynamicResource MonoFont}"
-                                                                                               Foreground="{DynamicResource TextPrimaryBrush}"
-                                                                                               TextWrapping="NoWrap" />
+                                                                                    <TextBlock
+                                                                                        Text="{Binding}"
+                                                                                        FontSize="11"
+                                                                                        FontFamily="{DynamicResource MonoFont}"
+                                                                                        Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                                        TextWrapping="NoWrap"
+                                                                                    />
                                                                                 </DataTemplate>
                                                                             </ItemsControl.ItemTemplate>
                                                                         </ItemsControl>
@@ -742,9 +932,11 @@
                                                                 </ToolTip.Tip>
                                                                 <TextBlock Text="{Binding ModelsTag}" />
                                                             </Border>
-                                                            <Border Classes="tag"
-                                                                    IsVisible="{Binding HasAlgorithmTag}"
-                                                                    ToolTip.Tip="{Binding AlgorithmTooltip}">
+                                                            <Border
+                                                                Classes="tag"
+                                                                IsVisible="{Binding HasAlgorithmTag}"
+                                                                ToolTip.Tip="{Binding AlgorithmTooltip}"
+                                                            >
                                                                 <TextBlock Text="{Binding AlgorithmTag}" />
                                                             </Border>
                                                         </StackPanel>
@@ -761,19 +953,27 @@
 
                 <!-- My Presets panel -->
                 <Panel IsVisible="{Binding IsMyPresetsMode}">
-
                     <!-- Empty state -->
-                    <StackPanel IsVisible="{Binding !HasUserPresets}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top"
-                                Margin="0,48" Spacing="8">
-                        <TextBlock Text="No custom presets yet."
-                                   FontSize="13" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   HorizontalAlignment="Center" />
-                        <TextBlock Text="Go to the Models tab to browse models and save a custom preset."
-                                   FontSize="12"
-                                   Foreground="{DynamicResource TextPlaceholderBrush}"
-                                   HorizontalAlignment="Center" />
+                    <StackPanel
+                        IsVisible="{Binding !HasUserPresets}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Margin="0,48"
+                        Spacing="8"
+                    >
+                        <TextBlock
+                            Text="No custom presets yet."
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            HorizontalAlignment="Center"
+                        />
+                        <TextBlock
+                            Text="Go to the Models tab to browse models and save a custom preset."
+                            FontSize="12"
+                            Foreground="{DynamicResource TextPlaceholderBrush}"
+                            HorizontalAlignment="Center"
+                        />
                     </StackPanel>
 
                     <!-- User preset grid (same card style as built-in).
@@ -792,48 +992,75 @@
                                 <DataTemplate DataType="vm:PresetItemViewModel">
                                     <!-- Panel so the × overlays without disrupting the card layout -->
                                     <Panel Margin="0,0,7,7">
-                                        <Border Classes="preset"
-                                                Classes.selected="{Binding IsSelected}"
-                                                PointerPressed="OnPresetCardClicked">
+                                        <Border
+                                            Classes="preset"
+                                            Classes.selected="{Binding IsSelected}"
+                                            PointerPressed="OnPresetCardClicked"
+                                        >
                                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                                 <!-- Checkbox -->
                                                 <Border Grid.Column="0" Classes="checkbox">
-                                                    <Path Data="M1 4 L4 7 L9 1"
-                                                          Stroke="White" StrokeThickness="1.5"
-                                                          StrokeLineCap="Round" StrokeJoin="Round"
-                                                          Stretch="None"
-                                                          Width="10" Height="8"
-                                                          HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                          IsVisible="{Binding IsSelected}" />
+                                                    <Path
+                                                        Data="M1 4 L4 7 L9 1"
+                                                        Stroke="White"
+                                                        StrokeThickness="1.5"
+                                                        StrokeLineCap="Round"
+                                                        StrokeJoin="Round"
+                                                        Stretch="None"
+                                                        Width="10"
+                                                        Height="8"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        IsVisible="{Binding IsSelected}"
+                                                    />
                                                 </Border>
 
                                                 <!-- Body -->
-                                                <StackPanel Grid.Column="1" Spacing="2" Margin="0,0,22,0">
-                                                    <TextBlock Classes="presetName" Text="{Binding Label}" />
-                                                    <TextBlock Text="{Binding Description}"
-                                                               FontSize="11"
-                                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                                               TextWrapping="NoWrap"
-                                                               TextTrimming="CharacterEllipsis" />
-                                                    <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,4,0,0">
+                                                <StackPanel
+                                                    Grid.Column="1"
+                                                    Spacing="2"
+                                                    Margin="0,0,22,0"
+                                                >
+                                                    <TextBlock
+                                                        Classes="presetName"
+                                                        Text="{Binding Label}"
+                                                    />
+                                                    <TextBlock
+                                                        Text="{Binding Description}"
+                                                        FontSize="11"
+                                                        Foreground="{DynamicResource TextSecondaryBrush}"
+                                                        TextWrapping="NoWrap"
+                                                        TextTrimming="CharacterEllipsis"
+                                                    />
+                                                    <StackPanel
+                                                        Orientation="Horizontal"
+                                                        Spacing="5"
+                                                        Margin="0,4,0,0"
+                                                    >
                                                         <Border Classes="tag">
                                                             <ToolTip.Tip>
-                                                                <StackPanel Spacing="4"
-                                                                            IsVisible="{Binding HasModelsList}">
-                                                                    <TextBlock Text="MODELS"
-                                                                               FontSize="9"
-                                                                               FontWeight="SemiBold"
-                                                                               Foreground="{DynamicResource AccentBrush}"
-                                                                               Margin="0,0,0,4"
-                                                                               LetterSpacing="1" />
+                                                                <StackPanel
+                                                                    Spacing="4"
+                                                                    IsVisible="{Binding HasModelsList}"
+                                                                >
+                                                                    <TextBlock
+                                                                        Text="MODELS"
+                                                                        FontSize="9"
+                                                                        FontWeight="SemiBold"
+                                                                        Foreground="{DynamicResource AccentBrush}"
+                                                                        Margin="0,0,0,4"
+                                                                        LetterSpacing="1"
+                                                                    />
                                                                     <ItemsControl ItemsSource="{Binding ModelsList}">
                                                                         <ItemsControl.ItemTemplate>
                                                                             <DataTemplate>
-                                                                                <TextBlock Text="{Binding}"
-                                                                                           FontSize="11"
-                                                                                           FontFamily="{DynamicResource MonoFont}"
-                                                                                           Foreground="{DynamicResource TextPrimaryBrush}"
-                                                                                           TextWrapping="NoWrap" />
+                                                                                <TextBlock
+                                                                                    Text="{Binding}"
+                                                                                    FontSize="11"
+                                                                                    FontFamily="{DynamicResource MonoFont}"
+                                                                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                                    TextWrapping="NoWrap"
+                                                                                />
                                                                             </DataTemplate>
                                                                         </ItemsControl.ItemTemplate>
                                                                     </ItemsControl>
@@ -841,9 +1068,11 @@
                                                             </ToolTip.Tip>
                                                             <TextBlock Text="{Binding ModelsTag}" />
                                                         </Border>
-                                                        <Border Classes="tag"
-                                                                IsVisible="{Binding HasAlgorithmTag}"
-                                                                ToolTip.Tip="{Binding AlgorithmTooltip}">
+                                                        <Border
+                                                            Classes="tag"
+                                                            IsVisible="{Binding HasAlgorithmTag}"
+                                                            ToolTip.Tip="{Binding AlgorithmTooltip}"
+                                                        >
                                                             <TextBlock Text="{Binding AlgorithmTag}" />
                                                         </Border>
                                                     </StackPanel>
@@ -852,142 +1081,209 @@
                                         </Border>
 
                                         <!-- × overlaid top-right, doesn't affect card layout -->
-                                        <Button HorizontalAlignment="Right"
-                                                VerticalAlignment="Top"
-                                                Classes="ghost"
-                                                Content="×"
-                                                FontSize="14"
-                                                Padding="5,2"
-                                                Margin="0,4,4,0"
-                                                Command="{Binding $parent[ItemsControl].((vm:SeparateViewModel)DataContext).RemoveUserPresetCommand}"
-                                                CommandParameter="{Binding}" />
+                                        <Button
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Classes="ghost"
+                                            Content="×"
+                                            FontSize="14"
+                                            Padding="5,2"
+                                            Margin="0,4,4,0"
+                                            Command="{Binding $parent[ItemsControl].((vm:SeparateViewModel)DataContext).RemoveUserPresetCommand}"
+                                            CommandParameter="{Binding}"
+                                        />
                                     </Panel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-
                 </Panel>
             </Grid>
         </ScrollViewer>
 
         <!-- ===== Footer ===== -->
-        <Border Grid.Row="3"
-                Background="{DynamicResource Bg0Brush}"
-                BorderBrush="{DynamicResource Bg3Brush}"
-                BorderThickness="0,1,0,0"
-                Padding="20,0">
+        <Border
+            Grid.Row="3"
+            Background="{DynamicResource Bg0Brush}"
+            BorderBrush="{DynamicResource Bg3Brush}"
+            BorderThickness="0,1,0,0"
+            Padding="20,0"
+        >
             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12">
-                <Path Grid.Column="0"
-                      Data="M2 11 V3 A1 1 0 0 1 3 2 H11 A1 1 0 0 1 12 3 V11 M5 13 H9"
-                      Width="14" Height="14" Stretch="None"
-                      Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.3"
-                      StrokeLineCap="Round"
-                      VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Classes="mono"
-                           Text="{Binding OutputPath}"
-                           FontSize="12"
-                           Foreground="{DynamicResource TextSecondaryBrush}"
-                           TextTrimming="CharacterEllipsis"
-                           ToolTip.Tip="{Binding OutputPath}"
-                           VerticalAlignment="Center" />
-                <Button Grid.Column="2" Classes="ghost"
-                        Content="Browse"
-                        Click="OnBrowseOutputClicked" />
-                <Border Grid.Column="3" Width="1" Height="24"
-                        Background="{DynamicResource Bg3Brush}"
-                        VerticalAlignment="Center" />
+                <Path
+                    Grid.Column="0"
+                    Data="M2 11 V3 A1 1 0 0 1 3 2 H11 A1 1 0 0 1 12 3 V11 M5 13 H9"
+                    Width="14"
+                    Height="14"
+                    Stretch="None"
+                    Stroke="{DynamicResource TextSecondaryBrush}"
+                    StrokeThickness="1.3"
+                    StrokeLineCap="Round"
+                    VerticalAlignment="Center"
+                />
+                <TextBlock
+                    Grid.Column="1"
+                    Classes="mono"
+                    Text="{Binding OutputPath}"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondaryBrush}"
+                    TextTrimming="CharacterEllipsis"
+                    ToolTip.Tip="{Binding OutputPath}"
+                    VerticalAlignment="Center"
+                />
+                <Button
+                    Grid.Column="2"
+                    Classes="ghost"
+                    Content="Browse"
+                    Click="OnBrowseOutputClicked"
+                />
+                <Border
+                    Grid.Column="3"
+                    Width="1"
+                    Height="24"
+                    Background="{DynamicResource Bg3Brush}"
+                    VerticalAlignment="Center"
+                />
                 <!-- Output configuration: format, then the two outputs besides preset stems -->
-                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                <StackPanel
+                    Grid.Column="4"
+                    Orientation="Horizontal"
+                    Spacing="14"
+                    VerticalAlignment="Center"
+                >
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                        <TextBlock Text="Format:"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center" />
-                        <ComboBox ItemsSource="{Binding AudioFormatOptions}"
-                                  SelectedItem="{Binding StemOutputFormat, Mode=TwoWay}"
-                                  MinWidth="80" />
+                        <TextBlock
+                            Text="Format:"
+                            FontSize="11"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            VerticalAlignment="Center"
+                        />
+                        <ComboBox
+                            ItemsSource="{Binding AudioFormatOptions}"
+                            SelectedItem="{Binding StemOutputFormat, Mode=TwoWay}"
+                            MinWidth="80"
+                        />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                        <CheckBox IsChecked="{Binding ExtractDrums, Mode=TwoWay}"
-                                  IsEnabled="{Binding IsDrumStemEnabled}"
-                                  Content="Drum stem"
-                                  FontSize="11" />
-                        <Border Classes="infoIcon" Background="Transparent"
-                                ToolTip.Tip="{Binding DrumStemTip}">
-                            <TextBlock Text="i"
-                                       FontSize="9"
-                                       FontStyle="Italic"
-                                       FontWeight="SemiBold"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <CheckBox
+                            IsChecked="{Binding ExtractDrums, Mode=TwoWay}"
+                            IsEnabled="{Binding IsDrumStemEnabled}"
+                            Content="Drum stem"
+                            FontSize="11"
+                        />
+                        <Border
+                            Classes="infoIcon"
+                            Background="Transparent"
+                            ToolTip.Tip="{Binding DrumStemTip}"
+                        >
+                            <TextBlock
+                                Text="i"
+                                FontSize="9"
+                                FontStyle="Italic"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
+                            />
                         </Border>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                        <CheckBox IsChecked="{Binding KeepSourceFile, Mode=TwoWay}"
-                                  IsEnabled="{Binding IsSourceAudioEnabled}"
-                                  Content="Source audio"
-                                  FontSize="11" />
-                        <Border Classes="infoIcon" Background="Transparent"
-                                ToolTip.Tip="{Binding SourceAudioTip}">
-                            <TextBlock Text="i"
-                                       FontSize="9"
-                                       FontStyle="Italic"
-                                       FontWeight="SemiBold"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <CheckBox
+                            IsChecked="{Binding KeepSourceFile, Mode=TwoWay}"
+                            IsEnabled="{Binding IsSourceAudioEnabled}"
+                            Content="Source audio"
+                            FontSize="11"
+                        />
+                        <Border
+                            Classes="infoIcon"
+                            Background="Transparent"
+                            ToolTip.Tip="{Binding SourceAudioTip}"
+                        >
+                            <TextBlock
+                                Text="i"
+                                FontSize="9"
+                                FontStyle="Italic"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
+                            />
                         </Border>
                     </StackPanel>
                 </StackPanel>
-                <Border Grid.Column="5" Width="1" Height="24"
-                        Background="{DynamicResource Bg3Brush}"
-                        VerticalAlignment="Center" />
+                <Border
+                    Grid.Column="5"
+                    Width="1"
+                    Height="24"
+                    Background="{DynamicResource Bg3Brush}"
+                    VerticalAlignment="Center"
+                />
                 <!-- Run summary: what the run writes, then what it costs. The minimum width covers
                 every usual state, so ticking a box does not shift the footer as the text changes. -->
                 <StackPanel Grid.Column="6" MinWidth="165" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding Summary.Presets}"
-                                   FontSize="12"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentBrush}"
-                                   IsVisible="{Binding Summary.ShowsPresetCount}" />
-                        <TextBlock Text="{Binding Summary.Headline}"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   IsVisible="{Binding !Summary.IsHeadlineStandalone}" />
-                        <TextBlock Text="{Binding Summary.Headline}"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                   IsVisible="{Binding Summary.IsHeadlineStandalone}" />
-                        <Border Classes="infoIcon" Background="Transparent"
-                                Margin="6,0,0,0"
-                                IsVisible="{Binding Summary.HasOutput}"
-                                ToolTip.Tip="{Binding RunWritesTip}">
-                            <TextBlock Text="i"
-                                       FontSize="9"
-                                       FontStyle="Italic"
-                                       FontWeight="SemiBold"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock
+                            Text="{Binding Summary.Presets}"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource AccentBrush}"
+                            IsVisible="{Binding Summary.ShowsPresetCount}"
+                        />
+                        <TextBlock
+                            Text="{Binding Summary.Headline}"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            IsVisible="{Binding !Summary.IsHeadlineStandalone}"
+                        />
+                        <TextBlock
+                            Text="{Binding Summary.Headline}"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextPrimaryBrush}"
+                            IsVisible="{Binding Summary.IsHeadlineStandalone}"
+                        />
+                        <Border
+                            Classes="infoIcon"
+                            Background="Transparent"
+                            Margin="6,0,0,0"
+                            IsVisible="{Binding Summary.HasOutput}"
+                            ToolTip.Tip="{Binding RunWritesTip}"
+                        >
+                            <TextBlock
+                                Text="i"
+                                FontSize="9"
+                                FontStyle="Italic"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
+                            />
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="{Binding Summary.Detail}"
-                               FontSize="10"
-                               Foreground="{DynamicResource TextPlaceholderBrush}" />
+                    <TextBlock
+                        Text="{Binding Summary.Detail}"
+                        FontSize="10"
+                        Foreground="{DynamicResource TextPlaceholderBrush}"
+                    />
                 </StackPanel>
                 <!-- Action buttons -->
-                <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <Button Classes="ghost"
-                            Content="Add to Queue"
-                            Command="{Binding AddToQueueCommand}" />
-                    <Button Classes="accent"
-                            MinWidth="118"
-                            HorizontalContentAlignment="Center"
-                            Content="{Binding Summary.PrimaryActionLabel}"
-                            Command="{Binding RunCommand}" />
+                <StackPanel
+                    Grid.Column="7"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    VerticalAlignment="Center"
+                >
+                    <Button
+                        Classes="ghost"
+                        Content="Add to Queue"
+                        Command="{Binding AddToQueueCommand}"
+                    />
+                    <Button
+                        Classes="accent"
+                        MinWidth="118"
+                        HorizontalContentAlignment="Center"
+                        Content="{Binding Summary.PrimaryActionLabel}"
+                        Command="{Binding RunCommand}"
+                    />
                 </StackPanel>
             </Grid>
         </Border>

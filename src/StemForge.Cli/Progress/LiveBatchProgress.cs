@@ -53,8 +53,7 @@ internal sealed class LiveBatchProgress(IAnsiConsole console, bool verbose) : IB
     public IInputProgress BeginInput(int index, int total, string label)
     {
         // Defensive: BeginInput is only valid inside RunAsync's body.
-        var ctx =
-            _ctx
+        var ctx = _ctx
             ?? throw new InvalidOperationException(
                 "BeginInput called outside of an active progress display."
             );

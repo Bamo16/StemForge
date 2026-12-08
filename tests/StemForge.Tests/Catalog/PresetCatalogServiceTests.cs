@@ -65,9 +65,8 @@ public sealed class PresetCatalogServiceTests
 
         Assert.Equal(2, presets.Count);
         Assert.Contains(presets, p => p.Id == "vocal_full" && p.Category == PresetCategory.Vocals);
-        Assert.Contains(
-            presets,
-            p => p.Id == "instrumental_basic" && p.Category == PresetCategory.Instrumentals
+        Assert.Contains(presets, p =>
+            p.Id == "instrumental_basic" && p.Category == PresetCategory.Instrumentals
         );
     }
 

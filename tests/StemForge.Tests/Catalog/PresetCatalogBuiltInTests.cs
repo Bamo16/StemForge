@@ -13,13 +13,11 @@ public sealed class PresetCatalogBuiltInTests
         var ensembles = PresetCatalog.BuiltIn.Where(p => p.ModelCount >= 2).ToList();
 
         Assert.NotEmpty(ensembles);
-        Assert.All(
-            ensembles,
-            p =>
-                Assert.False(
-                    string.IsNullOrWhiteSpace(p.EnsembleAlgorithm),
-                    $"built-in preset '{p.Id}' is an ensemble but has no EnsembleAlgorithm"
-                )
+        Assert.All(ensembles, p =>
+            Assert.False(
+                string.IsNullOrWhiteSpace(p.EnsembleAlgorithm),
+                $"built-in preset '{p.Id}' is an ensemble but has no EnsembleAlgorithm"
+            )
         );
     }
 
@@ -28,16 +26,13 @@ public sealed class PresetCatalogBuiltInTests
     {
         var ensembles = PresetCatalog.BuiltIn.Where(p => p.EnsembleAlgorithm is not null);
 
-        Assert.All(
-            ensembles,
-            p =>
-            {
-                var info = EnsembleAlgorithmCatalog.Resolve(p.EnsembleAlgorithm);
-                // Known entries have a description distinct from the raw key; an unknown key
-                // would echo itself back. Built-ins must all be known.
-                Assert.NotEqual(info.Key, info.Description);
-            }
-        );
+        Assert.All(ensembles, p =>
+        {
+            var info = EnsembleAlgorithmCatalog.Resolve(p.EnsembleAlgorithm);
+            // Known entries have a description distinct from the raw key; an unknown key
+            // would echo itself back. Built-ins must all be known.
+            Assert.NotEqual(info.Key, info.Description);
+        });
     }
 
     [Theory]
