@@ -1,12 +1,12 @@
 namespace StemForge.Core.Tooling;
 
 /// <summary>
-/// How a <see cref="Tool"/> reaches the user's disk. Sealed three-case hierarchy: the install
-/// orchestrator switches on the concrete type. Strategy is fixed per tool; cross-platform
+/// How a <see cref="Tool"/> reaches the user's disk. Closed three-case hierarchy: the install
+/// orchestrator switches on the concrete type, exhaustively. Strategy is fixed per tool; cross-platform
 /// variation lives as data inside the strategy (per-OS commands, per-platform asset table),
 /// never as strategy substitution. See docs/adr/0002-tool-catalog-architecture.md.
 /// </summary>
-public abstract record InstallStrategy;
+public closed record InstallStrategy;
 
 /// <summary>
 /// Runs an upstream installer command. Used only by uv. The command differs per OS (PowerShell

@@ -43,9 +43,6 @@ public sealed class ToolInstaller(
             ScriptInstall s => RunScriptAsync(s, progress, ct),
             UvToolInstall u => RunUvToolAsync(u, options.Variant, progress, ct),
             BundledFetch => _bundledFetcher.FetchAsync(tool, progress, ct),
-            var other => throw new NotSupportedException(
-                $"No installer for strategy {other.GetType().Name}."
-            ),
         };
 
     private Task RunScriptAsync(

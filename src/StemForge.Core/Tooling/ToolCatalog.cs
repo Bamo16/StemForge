@@ -263,6 +263,5 @@ internal static class ToolInstallabilityExtensions
             ScriptInstall s => s.Commands.ContainsKey(platform.Os),
             BundledFetch b => b.AssetFor(platform) is not null,
             UvToolInstall => true,
-            _ => false,
         };
 }
