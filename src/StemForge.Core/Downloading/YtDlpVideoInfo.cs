@@ -70,6 +70,24 @@ public sealed record YtDlpVideoInfo
 
     public int? ReleaseYear { get; init; }
 
+    /// <summary>The day the track was released, <c>yyyyMMdd</c>; the year's fallback when <see cref="ReleaseYear"/> is absent.</summary>
+    public string? ReleaseDate { get; init; }
+
+    /// <summary>
+    /// The release year as the tag should carry it: yt-dlp's own <c>release_year</c>, else the year
+    /// of <c>release_date</c>. The two can disagree on one video, and the explicit year wins.
+    /// </summary>
+    [JsonIgnore]
+    public int? EffectiveReleaseYear =>
+        ReleaseYear
+        ?? (
+            ReleaseDate is { Length: >= 4 } date
+            && int.TryParse(date.AsSpan(0, 4), out var year)
+            && year > 0
+                ? year
+                : null
+        );
+
     public string? Album { get; init; }
 
     public string? AlbumArtist { get; init; }

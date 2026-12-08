@@ -72,6 +72,20 @@ public sealed class YouTubeAudioServiceTests
     }
 
     [Fact]
+    public void DeserializeVideoInfo_ReleaseYear_WinsOverReleaseDate_AndDateIsTheFallback()
+    {
+        var both = YouTubeAudioService.DeserializeVideoInfo(
+            """{"title": "T", "release_year": 2025, "release_date": "20261106", "formats": []}"""
+        );
+        var dateOnly = YouTubeAudioService.DeserializeVideoInfo(
+            """{"title": "T", "release_date": "20261106", "formats": []}"""
+        );
+
+        Assert.Equal(2025, both.EffectiveReleaseYear);
+        Assert.Equal(2026, dateOnly.EffectiveReleaseYear);
+    }
+
+    [Fact]
     public void DeserializeVideoInfo_WithNonJsonPrefixLines_ParsesCorrectly()
     {
         var raw = "INFO:yt-dlp: Downloading metadata\nWARNING: some warning\n" + ValidJson;

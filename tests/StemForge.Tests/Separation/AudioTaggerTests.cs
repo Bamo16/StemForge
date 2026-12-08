@@ -90,6 +90,31 @@ public sealed class AudioTaggerTests : IDisposable
     }
 
     [Fact]
+    public void A_downloads_album_and_release_year_reach_the_written_file()
+    {
+        var meta = new YtDlpMetadata(
+            SourceUrl: "https://www.youtube.com/watch?v=I-S_KVXMyjg",
+            Title: "Sireneh",
+            Artists: ["Boys Noize"],
+            Uploader: null,
+            SourceCodec: "mp4a.40.2",
+            SourceBitrateKbps: 128,
+            DurationSeconds: 200,
+            FormatId: "140",
+            MediaUrl: "https://media.example.com/audio",
+            ReleaseYear: 2025,
+            Album: "7LLVSION"
+        );
+        var path = CreateFlacFile();
+
+        AudioTagger.ApplyToFile(path, AudioTagger.FromYtDlpMetadata(meta, null), null, "0.6.0");
+
+        var written = AudioTagger.ReadFromFile(path);
+        Assert.Equal("7LLVSION", written?.Album);
+        Assert.Equal(2025u, written?.Year);
+    }
+
+    [Fact]
     public void A_files_original_title_survives_being_read_back_even_with_a_separator_in_it()
     {
         var path = CreateFlacFile();

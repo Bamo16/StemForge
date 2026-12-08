@@ -170,6 +170,8 @@ public static class AudioTagger
             // A direct link's title is its file name; the file's own TITLE stays.
             Title = meta.IsGeneric ? null : NullIfEmpty(meta.DisplayTitle),
             Artist = NullIfEmpty(meta.Artist),
+            Album = NullIfEmpty(meta.Album),
+            Year = meta.ReleaseYear is > 0 and var year ? (uint)year : 0,
             CoverArtBytes = artBytes,
             CoverArtMimeType = mimeType,
             SourceUrl = NullIfEmpty(meta.SourceUrl),

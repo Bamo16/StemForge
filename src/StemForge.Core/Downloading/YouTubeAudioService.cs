@@ -155,7 +155,7 @@ public sealed class YouTubeAudioService(
             ExtractorKey: info.ExtractorKey,
             Id: info.Id,
             UploadDate: info.UploadDate,
-            ReleaseYear: info.ReleaseYear,
+            ReleaseYear: info.EffectiveReleaseYear,
             Album: info.Album,
             AlbumArtist: info.AlbumArtist,
             TrackNumber: info.TrackNumber,
