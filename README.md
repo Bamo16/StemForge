@@ -347,7 +347,7 @@ src/StemForge/             Avalonia GUI
   Services/                GUI-only services (job queue, DI wiring)
   Assets/                  embedded resources (app icon, etc.)
 src/StemForge.Cli/         stemforge-cli console app
-  Commands/                separate, download, presets, tools, setup, art-track
+  Commands/                separate, download, presets, tools, setup, art-track, fill-tags
   Progress/                terminal progress rendering
 tests/StemForge.Tests/     xUnit test project
 ```
