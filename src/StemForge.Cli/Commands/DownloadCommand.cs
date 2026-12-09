@@ -443,6 +443,9 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
             }
 
             resolved++;
+            foreach (var cookieWarning in meta.CookieWarnings ?? [])
+                Console.Error.WriteLine($"Warning: {cookieWarning}");
+
             var status = PremiumExpectation.Evaluate(meta, premiumExpected);
             var formats = meta.AudioFormats ?? [];
             var candidates = formats

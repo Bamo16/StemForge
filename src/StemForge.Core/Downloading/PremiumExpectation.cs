@@ -109,6 +109,11 @@ public static class PremiumExpectation
             // Nothing is surfaced to a user who never asked for premium audio.
             _ when !expectationHeld => PremiumStatus.NotApplicable,
 
+            // The cookie source was unreadable or partly skipped, so nothing is known about the
+            // account; an advisory about "the session" would be a guess about cookies that never
+            // loaded. The cookie warning itself is what the user is told (#76).
+            { CookieWarnings.Count: > 0 } => PremiumStatus.NotApplicable,
+
             // Premium is a YouTube concept; nothing can be inferred about any other source.
             { IsYouTube: false } => PremiumStatus.NotApplicable,
 
