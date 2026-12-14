@@ -2,7 +2,7 @@
 
 All notable changes to StemForge are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-14
 
 ### Added
 
@@ -21,6 +21,8 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 ### Fixed
 
 - **Album and release year missing from downloads** (#114): a download now carries the ALBUM and YEAR yt-dlp reports. The year is `release_year`, else the year of `release_date`.
+
+- **Settings said "all systems go" before any check had run**: an empty tool snapshot no longer reads as every tool found.
 
 ## [0.6.0] - 2026-12-03
 
@@ -214,6 +216,7 @@ Bug-fix release. No new features.
 
 Initial release.
 
+[0.7.0]: https://github.com/Bamo16/StemForge/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Bamo16/StemForge/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Bamo16/StemForge/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Bamo16/StemForge/compare/v0.4.0...v0.5.0
