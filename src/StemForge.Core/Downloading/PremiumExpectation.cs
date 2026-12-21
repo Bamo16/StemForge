@@ -19,8 +19,8 @@ public enum PremiumStatus
     /// all diagnose a missing premium ladder, and the ladder is present here.
     ///
     /// Reached only by an explicit choice: the GUI picker or <c>--format-id</c>. The automatic pick
-    /// does not land here, because it scores a 44.1 kHz candidate at its full bitrate and the
-    /// premium AAC rung (141, ~257 kbps) therefore always beats the free one (140, ~130 kbps).
+    /// does not land here, because it takes the highest quality label on offer, and the
+    /// premium rungs (141, 774) are labelled high while the free ones (140, 251) are medium.
     ///
     /// Still worth stating rather than treating as self-evident. The picker lists bitrates, not
     /// what is being given up, so choosing a format for its sample rate or codec can cost the

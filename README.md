@@ -109,6 +109,7 @@ Both commands take multiple inputs and process them as a batch, continuing past 
 | `--metadata-language <en\|original>` | both | `en` names a YouTube track by YouTube Music's English title where it has one; `original` keeps the upload's own title. Overrides the saved setting for this call (off by default). Nothing is translated, and a failed lookup keeps the original name |
 | `--list-formats` | download | Show the source formats on offer and exit without downloading |
 | `--format-id <id>` | download | Fetch a specific source format instead of the automatic pick |
+| `--require-premium` | download | Fetch a YouTube Premium format, or fail the input before fetching anything and say why. Not with `--format-id` |
 | `--ensure` | tools | Fetch any bundled tool (ffmpeg with ffprobe, yt-dlp, deno) that is missing and not overridden, then report |
 | `--verbose` | both | Stream full engine logs for troubleshooting (off by default) |
 | `--progress json` | separate | Stream progress as one JSON object per line on stdout, ending in a `result` line ([contract](#streaming-progress-separate---progress-json)). Not with `--json` |
@@ -147,11 +148,40 @@ Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)
 
 This is useful when several URLs exist for the same track and you want to compare them before spending the download. Add `--json` for the same data as a machine-readable candidate list.
 
-By default StemForge picks the best source format for separation, preferring 44.1 kHz so no resampling is needed later. `--format-id` overrides that when you need identical acquisition across a set of tracks rather than the best result for each one. A source that does not offer the pinned format fails that input rather than quietly substituting another, so a batch reports exactly which tracks could not be satisfied.
+By default StemForge picks the source format by YouTube's own quality label (`high`, `medium`, `low`, shown as NOTE above), then 44.1 kHz within that label, then bitrate, so no resampling is needed later. `141` and `774` are both `high`, so `141` wins although `774` has the higher bitrate; likewise `140` over `251`. Where a site carries no such label, 44.1 kHz is preferred unless another format has more than 11.1% higher bitrate. `--format-id` overrides that when you need identical acquisition across a set of tracks rather than the best result for each one. A source that does not offer the pinned format fails that input rather than quietly substituting another, so a batch reports exactly which tracks could not be satisfied.
 
 Note that this pins the format, not the audio. Every download is normalised to 44.1 kHz regardless, because that is what the separation models work at, so pinning a 48 kHz format such as `774` still produces a 44.1 kHz file. The pin controls which source stream is fetched; it does not preserve that stream's sample rate.
 
-If you have configured `--cookies-from-browser` (or the equivalent setting) and the audio being fetched is not the Premium one, StemForge says so before downloading, and says which of the reasons applies: the source genuinely has no premium audio, your browser session is no longer signed in, the account those cookies belong to does not have Premium, or a premium format was on offer and you picked a different one. Only the middle two are yours to fix. The distinction matters because an expired cookie is otherwise silent: yt-dlp still succeeds and simply returns the lower-quality format set. With `--json`, the outcome is reported as `premiumStatus` alongside the plain `premiumShortfall` flag.
+If you have configured `--cookies-from-browser` (or the equivalent setting) and the audio being fetched is not the Premium one, StemForge says so before downloading, and says which of the reasons applies: the source genuinely has no premium audio, your browser session is no longer signed in, the account those cookies belong to does not have Premium, or a premium format was on offer and you picked a different one. Only the middle two are yours to fix. The distinction matters because an expired cookie is otherwise silent: yt-dlp still succeeds and simply returns the lower-quality format set. With `--json`, the outcome is reported as `premiumStatus` alongside the plain `premiumShortfall` flag, on `--list-formats` as well as on a download.
+
+### Requiring Premium
+
+`download --require-premium` fetches the best Premium format, or refuses the input before anything is fetched and says why:
+
+```
+stemforge-cli download "https://www.youtube.com/watch?v=..." --require-premium
+```
+
+A format counts only when it is Premium and YouTube labels it `high` (today `141` and `774`; `141` is taken when both are offered). Otherwise the input fails at resolve time with nothing written, the same way `--format-id` fails, and with `--json` its row carries `premiumStatus` and `sessionCheck` as well as `error`. Batch behavior and exit codes are unchanged. It applies to YouTube only: any other site's input downloads as if the flag were absent. It cannot be combined with `--format-id`.
+
+### Checking the session
+
+```
+stemforge-cli session [--json] [--cookies-from-browser <name>]
+```
+
+resolves a reference track that offers Premium audio (Rick Astley, `dQw4w9WgXcQ`; PSY, `9bZkp7q19f0`, when the first cannot be resolved or offers none), with no download and using the configured cookies, and reports what that says about the session. A metadata resolve takes about ten seconds. The exit code is 0 for `Premium` and 1 for everything else.
+
+| outcome | when |
+| --- | --- |
+| `Premium` | either track offers a Premium format |
+| `AccountNotPremium` | neither does, but a session-gated format is present |
+| `NotSignedIn` | neither does, and nothing gated is present |
+| `CookiesUnreadable` | the cookie source could not be read |
+| `NoCookieSource` | none is configured |
+| `Unknown` | neither track could be resolved (network, region, taken down) |
+
+`download` and `download --list-formats` run the same check by themselves, at most once per invocation, whenever a YouTube input has no Premium format and a cookie source is configured; a successful Premium resolve never triggers it. It exists because an upload without `artist` metadata used to be blamed for a shortfall that a bad session caused. The row's `premiumStatus` now follows the check: `AccountNotPremium`, `NotSignedIn` and `CookiesUnreadable` are reported whatever the input's own metadata suggested; after `Premium` the status from the metadata stands (the session is fine, this track was missed on its own account); after `Unknown` it is `AccountNotPremium` or `NotSignedIn` if the metadata said so, else `Unconfirmed`. `sessionCheck` carries the check's own outcome, and is null when no check ran.
 
 With `--json`, `download` also reports what identifies the source: `extractorKey` (yt-dlp's, such as `Soundcloud` or `Generic`), `id`, `isGeneric` (a direct link to a media file, whose own `TITLE` tag is left alone), `uploader`, `uploadDate`, `releaseYear`, `album`, `albumArtist` and `trackNumber`, each null when the source does not say.
 

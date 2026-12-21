@@ -5,7 +5,7 @@ expectation is **inferred from the user having configured a cookie source** rath
 through a setting of its own. Classification happens at resolve time, before any audio bytes are
 paid for, and is advisory in both front-ends (chips in the GUI, stderr in the CLI); it never
 blocks. Callers needing a guarantee pin a [[Source format]] with `--format-id`, which hard-fails
-the input instead.
+the input instead, or pass `--require-premium` (amended 2026-12-20, see below).
 
 Two definitions carry the design. An **[[Auth-gated format]]** is one YouTube offers only to an
 authenticated Premium request; that is a session signal, not a quality one. A **[[Premium
@@ -29,9 +29,9 @@ Six outcomes follow, distinguished by three facts, and only two of them are the 
 The second row is tested before every row below it. Those all explain why no premium format was on
 offer, so when one *is* on offer and simply was not taken, each of them is false; the account row in
 particular would tell a paying subscriber their account has no Premium. The row is reachable only by
-an explicit choice (the format picker, or `--format-id`), because the automatic pick scores a
-44.1 kHz candidate at its full bitrate and the premium AAC rung therefore always outranks the free
-one. It is still worth stating: the picker lists bitrates rather than what is being given up.
+an explicit choice (the format picker, or `--format-id`), because the automatic pick takes the
+highest quality label on offer (amended 2026-12-20; it scored bitrate before), and the premium rungs
+are labelled `high` while the free ones are not. It is still worth stating: the picker lists bitrates rather than what is being given up.
 
 Two independent measurements make that table possible, both from a 552-video corpus resolved three
 times over (logged out, signed-in free, signed-in Premium):
@@ -86,7 +86,7 @@ in ADR 0010: the gated id set is empirical, has no upstream source, and will dri
 
 - **A dedicated "I expect premium audio" setting.** Rejected as a redundant second declaration. The cookie source setting is already opt-in, already blank by default, and its own help text already frames it as *"Needed for YouTube Premium audio"*. A user who filled it in has stated the expectation; asking again invites the two to disagree, and a shortfall warning shown to someone who never configured cookies is noise about a feature they do not use. Inference from existing configuration is what scopes this signal to the users it is for.
 - **Surface premium status on the format-picker toggle.** Rejected: the control disappears in precisely the degraded case. The toggle is bound to `HasFormatPicker`, which requires more than one candidate format, and the GUI's preview path swallows every resolve failure to `null` — so a thin or failed format list removes the very affordance the indicator would live on. Premium status and shortfall belong in the resolved chips row alongside codec, bitrate and sample rate, which is gated on the title resolving and therefore survives both degradations. Every outcome is shown explicitly (the YouTube Premium wordmark when confirmed, a distinct chip for each negative case) rather than letting absence carry the meaning, since an indicator you must notice is missing is the class of fix that already failed.
-- **Ship `--dry-run` and `--require-premium`.** Rejected in favour of `--list-formats` and `--format-id`, which subsume both. Listing every candidate with the auto-pick marked answers everything a dry run would, plus the question a dry run cannot: which of several candidate URLs for the same track to prefer, and on what grounds. Pinning a format id with hard-fail semantics expresses "do not give me a degraded file" more precisely than a premium flag, since a reproducibility corpus needs *identical* treatment across tracks, not merely *premium* treatment. Together they also close a real asymmetry: the GUI has had a format picker since v0.2.0 and the CLI could neither see the candidate list nor choose from it.
+- **Ship `--dry-run` and `--require-premium`.** Rejected in favour of (`--require-premium` was added later; see *Amended 2026-12-20*) `--list-formats` and `--format-id`, which subsume both. Listing every candidate with the auto-pick marked answers everything a dry run would, plus the question a dry run cannot: which of several candidate URLs for the same track to prefer, and on what grounds. Pinning a format id with hard-fail semantics expresses "do not give me a degraded file" more precisely than a premium flag, since a reproducibility corpus needs *identical* treatment across tracks, not merely *premium* treatment. Together they also close a real asymmetry: the GUI has had a format picker since v0.2.0 and the CLI could neither see the candidate list nor choose from it.
 - **Mirror yt-dlp's `--format` flag name for pinning.** Rejected: `--format` is already taken on `download` and means the **[[Output format]]** (the container ffmpeg encodes *to*), which is the opposite end of the pipeline from yt-dlp's source selection. Reusing the name would silently invert its meaning for anyone carrying yt-dlp habits across. `--format-id` is unambiguous and matches the vocabulary the JSON contract and provenance tag already use.
 
 ## Consequences
@@ -96,7 +96,52 @@ in ADR 0010: the gated id set is empirical, has no upstream source, and will dri
 - `--format-id` hard-fails the affected input at resolve time and lets the batch continue, matching the continue-on-failure contract `download` already documents, so exit code 2 (partial) reports it with no new exit code. A silent fallback to the auto pick is specifically not offered, since that is the behaviour this work exists to make impossible.
 - The CLI JSON contract grows additively. `DownloadResult` gains `formatId`, `codec`, `bitrateKbps`, `isPremium` and `premiumShortfall`, so existing parsers keep working while a consumer can assert acquisition quality per track programmatically rather than reading provenance tags off the finished file. `--list-formats --json` carries the full candidate array per input with the auto-pick marked.
 - Post-hoc verification via the [[Provenance]] comment tag is unchanged and remains the record of what was actually acquired. This work moves the same answer *earlier*, to before the download; it deliberately does not add a second provenance mechanism.
-- The default [[Source format]] selection policy and the 44.1 kHz normalisation are untouched. Both remain correct for separation, which is the product's primary use; `--format-id` is an opt-in override for callers whose goal is reproducibility across a set rather than the best result per track.
+- The 44.1 kHz normalisation is untouched, and remains correct for separation, which is the product's primary use; `--format-id` is an opt-in override for callers whose goal is reproducibility across a set rather than the best result per track. The default [[Source format]] selection changed on 2026-12-20: YouTube's quality label first (see below).
+
+## Amended 2026-12-20 (#115, settles #82)
+
+What changed is the caller. crateside wants the best Premium format, whichever that is, and a reason
+when there is none. `--format-id 141` refuses an upload that offers only 774, makes the caller know
+YouTube's format numbers, and gives no status. Between 2026-12-10 and 2026-12-18, 18 tracks came
+back at 130 to 151 kbps with `AccountNotPremium` because the browser session had expired, and the
+caller learned of it only after the files were on disk. The decisions above that this reverses or
+refines:
+
+- **`--require-premium` is shipped.** It succeeds only with a format that is Premium *and* labelled
+  `high` (in the corpus exactly 141 and 774; the label keeps a lesser gated format YouTube might add
+  from being accepted as Premium). Otherwise the input fails at resolve time, with nothing written,
+  as `--format-id` does; the failed row carries `premiumStatus` as well as `error`. YouTube only:
+  another site's input downloads as if the flag were absent. With `--format-id` it is an error.
+  Exit codes and batch behaviour are unchanged. The earlier rejection stands for `--dry-run`, which
+  `--list-formats` still subsumes.
+- **The session is tested, not only inferred.** The upload-shape table above is reliable for the
+  two session outcomes (326 of 326 uploads with `artist` had Premium) but not for the two upload
+  outcomes: 94 of the 226 corpus videos without `artist` did have Premium formats, so with a bad
+  session they got the wrong explanation. The "probing a hardcoded reference video" alternative,
+  rejected above, is therefore adopted for the one question a single resolve cannot answer: is the
+  session at fault. `stemforge-cli session` resolves `dQw4w9WgXcQ` (no `artist`; offers 141 and 774)
+  and, when that cannot be resolved or offers no Premium format, `9bZkp7q19f0`, with no download.
+  Outcomes: `Premium`, `AccountNotPremium`, `NotSignedIn`, `CookiesUnreadable`, `NoCookieSource`,
+  `Unknown`.
+- **On a shortfall the check runs by itself**, at most once per invocation, for a YouTube input with
+  no Premium format when a cookie source is configured. A Premium resolve never triggers it. It
+  changes the status reported for the input: `AccountNotPremium`, `NotSignedIn` and
+  `CookiesUnreadable` replace whatever the metadata suggested; `Premium` leaves the metadata's
+  status; `Unknown` keeps a session verdict from the metadata and otherwise gives the new
+  `Unconfirmed`. The row carries the check's own outcome as `sessionCheck` (null when none ran), so a
+  caller can tell "this track was missed but the session is fine" from "the session is bad".
+  `--list-formats --json` gains `premiumStatus`.
+- **`CookiesUnreadable` replaces the silent `NotApplicable`** that unread cookies produced (the
+  cookie warning stays as it was). Its advisory is shared by the GUI and the CLI like the others; the
+  GUI keeps showing its own "Cookies not used" chip and no second premium chip.
+- **The format is chosen by YouTube's quality label, then 44.1 kHz** (settles #82). The 11.1% margin
+  of the old rule meant to tell "the same quality in another codec" from "actually better", and
+  missed: on *God's Plan* it picked 774 (298 kbps) over 141 (258 kbps), the same tier. YouTube labels
+  the tiers in `format_note`: 141 and 774 `high`, 140 and 251 `medium`, 249 and 250 `low`; a suffixed
+  format carries it inside a longer note and it is read from the end. The choice is the highest label
+  on offer, then 44.1 kHz, then bitrate. It is a choice, not a measurement: a pair is treated as one
+  quality, and the one that needs no resampling is taken, though #82 argues Opus may be slightly
+  better at a similar bitrate. Formats with no such label (other sites) keep the bitrate rule.
 
 ## Open risk
 
