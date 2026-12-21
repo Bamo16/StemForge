@@ -75,18 +75,67 @@ public sealed class ThumbnailFetcherTests : IDisposable
                 .DownloadAsync("not a url", _dir, TestContext.Current.CancellationToken)
         );
 
-    private static ThumbnailFetcher Fetcher(HttpStatusCode status) =>
-        new(new Factory(new Handler(status)));
-
-    private sealed class Handler(HttpStatusCode status) : HttpMessageHandler
+    [Fact]
+    public async Task DownloadAsync_FailsTwiceThenAnswers_ReturnsTheImage()
     {
+        var handler = new Handler(
+            HttpStatusCode.ServiceUnavailable,
+            HttpStatusCode.TooManyRequests,
+            HttpStatusCode.OK
+        );
+
+        var path = await Fetcher(handler)
+            .DownloadAsync(
+                "https://example.com/a.jpg",
+                _dir,
+                TestContext.Current.CancellationToken
+            );
+
+        Assert.Equal(Path.Combine(_dir, "thumbnail.jpg"), path);
+        Assert.Equal(3, handler.Requests);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.ServiceUnavailable, 3)]
+    [InlineData(HttpStatusCode.NotFound, 1)]
+    public async Task DownloadAsync_KeepsFailing_RetriesOnlyWhatMayPass(
+        HttpStatusCode status,
+        int requests
+    )
+    {
+        var handler = new Handler(status);
+
+        var path = await Fetcher(handler)
+            .DownloadAsync(
+                "https://example.com/a.jpg",
+                _dir,
+                TestContext.Current.CancellationToken
+            );
+
+        Assert.Null(path);
+        Assert.Equal(requests, handler.Requests);
+    }
+
+    private static ThumbnailFetcher Fetcher(HttpStatusCode status) => Fetcher(new Handler(status));
+
+    private static ThumbnailFetcher Fetcher(Handler handler) =>
+        new(new Factory(handler)) { RetryDelay = TimeSpan.Zero };
+
+    /// <summary>Answers with each status in turn, then keeps repeating the last.</summary>
+    private sealed class Handler(params HttpStatusCode[] statuses) : HttpMessageHandler
+    {
+        public int Requests { get; private set; }
+
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken ct
-        ) =>
-            Task.FromResult(
+        )
+        {
+            var status = statuses[Math.Min(Requests++, statuses.Length - 1)];
+            return Task.FromResult(
                 new HttpResponseMessage(status) { Content = new ByteArrayContent(Image) }
             );
+        }
     }
 
     private sealed class Factory(Handler handler) : IHttpClientFactory
