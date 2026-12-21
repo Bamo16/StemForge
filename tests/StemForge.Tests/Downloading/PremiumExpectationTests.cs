@@ -41,19 +41,32 @@ public sealed class PremiumExpectationTests
     }
 
     [Fact]
-    public void Evaluate_CookieSourceWasNotRead_IsNotApplicable()
+    public void Evaluate_CookieSourceWasNotRead_IsCookiesUnreadable()
     {
         // The cookies never loaded, so nothing is known about the account: an advisory that
-        // says "the browser session is signed in" would be false (#76).
+        // says "the browser session is signed in" would be false (#76). Named, not silent (#115).
         var meta = Build("youtube", selected: "140", candidates: ["140", "250", "251"]) with
         {
             CookieWarnings = ["could not read cookies"],
         };
         Assert.Equal(
-            PremiumStatus.NotApplicable,
+            PremiumStatus.CookiesUnreadable,
             PremiumExpectation.Evaluate(meta, expectationHeld: true)
         );
     }
+
+    [Fact]
+    public void Evaluate_CookieSourceWasNotReadOnAnotherSite_IsNotApplicable() =>
+        Assert.Equal(
+            PremiumStatus.NotApplicable,
+            PremiumExpectation.Evaluate(
+                Build("soundcloud", selected: "140", candidates: ["140"]) with
+                {
+                    CookieWarnings = ["could not read cookies"],
+                },
+                expectationHeld: true
+            )
+        );
 
     [Fact]
     public void Evaluate_SelectedFormatBeatsTheFreeOnes_IsPremium()

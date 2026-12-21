@@ -451,11 +451,16 @@ public partial class SeparateViewModel : PageViewModelBase
         if (_cachedUrlMeta is not { } meta)
             return;
 
-        UrlPremiumStatus = PremiumExpectation.Evaluate(
+        var status = PremiumExpectation.Evaluate(
             meta,
             PremiumExpectation.IsHeldBy(_settings),
             _selectedFormatOverride?.FormatId
         );
+
+        // The unreadable cookie source already has its own chip (HasUrlCookieWarning, #76); a
+        // second premium chip would say it twice.
+        UrlPremiumStatus =
+            status is PremiumStatus.CookiesUnreadable ? PremiumStatus.NotApplicable : status;
     }
 
     public bool CanStartRun =>

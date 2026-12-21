@@ -34,6 +34,14 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
         [CommandOption("--format-id")]
         public string? FormatId { get; set; }
 
+        /// <summary>
+        /// Fetch a Premium format (Premium and labelled "high") or refuse the input before
+        /// fetching anything. YouTube only; another site's input downloads as if it were absent.
+        /// Cannot be combined with --format-id.
+        /// </summary>
+        [CommandOption("--require-premium")]
+        public bool RequirePremium { get; set; }
+
         /// <summary>Resolve and report the candidate source formats without downloading.</summary>
         [CommandOption("--list-formats")]
         public bool ListFormats { get; set; }
@@ -62,6 +70,12 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
     /// format with <c>--format-id</c> sees the same true as one whose cookies died.
     /// <c>premiumStatus</c> carries the outcome name, which is what separates a deliberate choice
     /// from a broken session.
+    ///
+    /// <c>sessionCheck</c> is the session check's own outcome (<see cref="SessionOutcome"/>), so a
+    /// caller can tell "this track was missed but the session is fine" from "the session is bad".
+    /// It is null when no check ran: a Premium resolve, another site, or no cookie source. A row
+    /// refused by <c>--require-premium</c> carries <c>premiumStatus</c> and <c>sessionCheck</c>
+    /// as well as <c>error</c>.
     /// </summary>
     internal sealed record DownloadResult(
         string Input,
@@ -83,7 +97,8 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
         int? ReleaseYear = null,
         string? Album = null,
         string? AlbumArtist = null,
-        int? TrackNumber = null
+        int? TrackNumber = null,
+        string? SessionCheck = null
     );
 
     /// <summary>One candidate source format, as reported by <c>--list-formats --json</c>.</summary>
@@ -116,14 +131,17 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
         string? BaseName = null,
         double? DurationSeconds = null,
         bool? PremiumShortfall = null,
-        IReadOnlyList<FormatCandidate>? Formats = null
+        IReadOnlyList<FormatCandidate>? Formats = null,
+        string? PremiumStatus = null,
+        string? SessionCheck = null
     );
 
     internal static DownloadResult SucceededRow(
         string url,
         string path,
         YtDlpMetadata meta,
-        PremiumStatus premiumStatus
+        PremiumStatus premiumStatus,
+        SessionOutcome? sessionCheck = null
     ) =>
         new(
             url,
@@ -146,8 +164,42 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
             ReleaseYear: meta.ReleaseYear,
             Album: meta.Album,
             AlbumArtist: meta.AlbumArtist,
-            TrackNumber: meta.TrackNumber
+            TrackNumber: meta.TrackNumber,
+            SessionCheck: sessionCheck?.ToString()
         );
+
+    /// <summary>
+    /// The premium status of a resolved input, with the session check folded in when it applies:
+    /// a YouTube input with no Premium format and a cookie source configured. The check runs at
+    /// most once per invocation (<paramref name="session"/> keeps its result). Returns the check's
+    /// own outcome too, or null when none ran.
+    /// </summary>
+    internal static async Task<(PremiumStatus Status, SessionOutcome? Check)> AssessAsync(
+        YtDlpMetadata meta,
+        bool premiumExpected,
+        SessionCheck session,
+        CancellationToken ct
+    )
+    {
+        var status = PremiumExpectation.Evaluate(meta, premiumExpected);
+        if (!PremiumExpectation.NeedsSessionCheck(meta, premiumExpected))
+            return (status, null);
+
+        Console.Error.WriteLine("No Premium format offered; checking the session...");
+        var check = await session.RunAsync(meta, ct);
+        return (PremiumExpectation.Reconcile(status, check), check);
+    }
+
+    /// <summary>
+    /// The error a <c>--require-premium</c> refusal reports: why nothing was fetched, in the
+    /// words of the status it was refused with.
+    /// </summary>
+    internal static string RefusalReason(PremiumStatus status, bool premiumExpected) =>
+        premiumExpected
+            ? $"no Premium audio format is offered ({status}); nothing was downloaded. "
+                + PremiumExpectation.AdvisoryFor(status)
+            : "no Premium audio format is offered, and no cookie source is configured; "
+                + "nothing was downloaded.";
 
     protected override async Task<int> ExecuteAsync(
         CommandContext context,
@@ -185,6 +237,14 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
             return 1;
         }
 
+        if (settings.RequirePremium && !string.IsNullOrWhiteSpace(settings.FormatId))
+        {
+            Console.Error.WriteLine(
+                "Error: --require-premium and --format-id cannot be used together."
+            );
+            return 1;
+        }
+
         // --list-formats resolves and reports without downloading, so it needs neither an output
         // format nor an output directory, and it bypasses the batch progress display entirely to
         // keep stdout clean for scripted callers.
@@ -219,6 +279,9 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
         // Inferred once: the expectation comes from a cookie source being configured, in settings
         // or via the --cookies-from-browser override applied above.
         var premiumExpected = PremiumExpectation.IsHeldBy(appSettings);
+
+        // Shared by every input, so the check runs at most once per invocation.
+        var session = SessionCheck.For(youTubeAudio, appSettings);
 
         int total = settings.Urls.Length;
         int succeeded = 0;
@@ -284,6 +347,41 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
                 }
 
                 var meta = resolution.Meta!;
+                SessionOutcome? sessionCheck = null;
+
+                // Require Premium: fetch the best Premium format, or refuse before fetching
+                // anything and say why, with the status after the session check so a bad session
+                // is not blamed on the upload. YouTube only; another site downloads as if the
+                // flag were absent.
+                if (settings.RequirePremium && meta.IsYouTube)
+                {
+                    if (meta.TryPinPremium(out var premiumMeta))
+                        meta = premiumMeta;
+                    else
+                    {
+                        var (refusedStatus, refusedCheck) = await AssessAsync(
+                            meta,
+                            premiumExpected,
+                            session,
+                            cts.Token
+                        );
+                        var refusal = RefusalReason(refusedStatus, premiumExpected);
+                        using var refused = display.BeginInput(i, total, normalizedUrl);
+                        refused.Complete(InputOutcome.Failed, refusal);
+                        results.Add(
+                            new DownloadResult(
+                                normalizedUrl,
+                                false,
+                                null,
+                                refusal,
+                                PremiumShortfall: true,
+                                PremiumStatus: refusedStatus.ToString(),
+                                SessionCheck: refusedCheck?.ToString()
+                            )
+                        );
+                        continue;
+                    }
+                }
 
                 // Pin the source format when asked. A source that does not offer it fails
                 // this input rather than silently falling back, which is the substitution
@@ -312,7 +410,13 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
 
                 // Fires regardless of the flags above, so a dead browser session is still
                 // reported when the caller passed nothing at all.
-                var premiumStatus = PremiumExpectation.Evaluate(meta, premiumExpected);
+                var (premiumStatus, check) = await AssessAsync(
+                    meta,
+                    premiumExpected,
+                    session,
+                    cts.Token
+                );
+                sessionCheck = check;
                 if (PremiumAdvisory.For(premiumStatus) is { } advisory)
                     Console.Error.WriteLine(advisory);
 
@@ -337,7 +441,9 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
                     succeeded++;
                     totalFilesWritten++;
                     inputProgress.Complete(InputOutcome.Succeeded, Path.GetFileName(path));
-                    results.Add(SucceededRow(normalizedUrl, path, meta, premiumStatus));
+                    results.Add(
+                        SucceededRow(normalizedUrl, path, meta, premiumStatus, sessionCheck)
+                    );
                 }
                 catch (OperationCanceledException)
                 {
@@ -403,6 +509,7 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
     )
     {
         var premiumExpected = PremiumExpectation.IsHeldBy(appSettings);
+        var session = SessionCheck.For(youTubeAudio, appSettings);
         var results = new List<FormatListResult>(settings.Urls.Length);
         int resolved = 0;
 
@@ -446,7 +553,7 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
             foreach (var cookieWarning in meta.CookieWarnings ?? [])
                 Console.Error.WriteLine($"Warning: {cookieWarning}");
 
-            var status = PremiumExpectation.Evaluate(meta, premiumExpected);
+            var (status, check) = await AssessAsync(meta, premiumExpected, session, ct);
             var formats = meta.AudioFormats ?? [];
             var candidates = formats
                 .Select(f => new FormatCandidate(
@@ -471,7 +578,9 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
                     meta.BaseName,
                     meta.DurationSeconds,
                     status is not (PremiumStatus.NotApplicable or PremiumStatus.Premium),
-                    candidates
+                    candidates,
+                    status.ToString(),
+                    check?.ToString()
                 )
             );
 

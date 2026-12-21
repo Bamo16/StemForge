@@ -130,6 +130,30 @@ public sealed record YtDlpMetadata(
         AudioFormats is { } formats && PremiumFormats.AnyAuthGated(formats, Extractor);
 
     /// <summary>
+    /// Re-points this metadata at the best Premium format for <c>--require-premium</c> (#115), or
+    /// returns false when there is none. A candidate qualifies only when it is Premium <em>and</em>
+    /// YouTube labels it <c>high</c> (in the corpus exactly 141 and 774), so a lesser gated format
+    /// YouTube might add later is refused rather than accepted as Premium. Among those, 44.1 kHz
+    /// first, then bitrate, as <see cref="YtDlpVideoInfo.SelectBestAudioFormat"/> chooses.
+    /// </summary>
+    public bool TryPinPremium([NotNullWhen(true)] out YtDlpMetadata? pinned)
+    {
+        var best =
+            IsYouTube && AudioFormats is { } formats
+                ? formats
+                    .Where(f =>
+                        f is { Url: not null, QualityRank: YtDlpFormat.HighQualityRank }
+                        && PremiumFormats.IsPremium(f, formats, Extractor)
+                    )
+                    .OrderBy(f => f.IsDrc)
+                    .MaxBy(f => (f.AudioSampleRate == 44100 ? 1 : 0, f.AudioBitrate))
+                : null;
+
+        pinned = null;
+        return best?.FormatId is { } id && TryPinFormat(id, out pinned);
+    }
+
+    /// <summary>
     /// Re-points this metadata at a specific candidate format instead of the one the selection
     /// policy chose, for callers that need identical acquisition across a set rather than the
     /// best result per source. Returns false when the source does not offer that format, or

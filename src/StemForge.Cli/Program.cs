@@ -38,6 +38,11 @@ app.Configure(config =>
         .AddCommand<DownloadCommand>("download")
         .WithDescription("Download audio from one or more URLs without separating.");
     config
+        .AddCommand<SessionCommand>("session")
+        .WithDescription(
+            "Test the configured cookie source against a track known to offer Premium audio."
+        );
+    config
         .AddCommand<ArtTrackCommand>("art-track")
         .WithDescription("Find the YouTube Music song (Art Track) that matches a video.");
     config

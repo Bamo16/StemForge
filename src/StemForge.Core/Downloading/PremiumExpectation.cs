@@ -58,6 +58,22 @@ public enum PremiumStatus
     /// exist.
     /// </summary>
     NoPremiumLadder,
+
+    /// <summary>
+    /// The cookie source was named but could not be read, so the request went out signed out and
+    /// nothing is known about the account. Replaces the silent <see cref="NotApplicable"/> that
+    /// unread cookies used to produce (#115): a caller that asked for Premium has to be told why
+    /// it did not get it, and "the upload has none" would be a guess.
+    /// </summary>
+    CookiesUnreadable,
+
+    /// <summary>
+    /// No Premium format was offered, and the session check could not resolve either reference
+    /// track (network, region, taken down), so the session is neither confirmed nor blamed. Only
+    /// reported when the input's own metadata said nothing more definite than a property of the
+    /// upload (<see cref="SourceHasNoPremiumAudio"/>, <see cref="NoPremiumLadder"/>).
+    /// </summary>
+    Unconfirmed,
 }
 
 /// <summary>
@@ -109,13 +125,14 @@ public static class PremiumExpectation
             // Nothing is surfaced to a user who never asked for premium audio.
             _ when !expectationHeld => PremiumStatus.NotApplicable,
 
-            // The cookie source was unreadable or partly skipped, so nothing is known about the
-            // account; an advisory about "the session" would be a guess about cookies that never
-            // loaded. The cookie warning itself is what the user is told (#76).
-            { CookieWarnings.Count: > 0 } => PremiumStatus.NotApplicable,
-
             // Premium is a YouTube concept; nothing can be inferred about any other source.
             { IsYouTube: false } => PremiumStatus.NotApplicable,
+
+            // The cookie source was unreadable or partly skipped, so nothing is known about the
+            // account and the request went out signed out; an advisory about "the session" would
+            // be a guess about cookies that never loaded. Named as its own outcome (#115) rather
+            // than left silent; the cookie warning itself says which source (#76).
+            { CookieWarnings.Count: > 0 } => PremiumStatus.CookiesUnreadable,
 
             _ when meta.IsFormatPremium(selectedFormatId ?? meta.FormatId) => PremiumStatus.Premium,
 
@@ -156,8 +173,58 @@ public static class PremiumExpectation
             PremiumStatus.AccountNotPremium => AccountNotPremiumMessage,
             PremiumStatus.SourceHasNoPremiumAudio => NoPremiumAudioMessage,
             PremiumStatus.NoPremiumLadder => NoPremiumLadderMessage,
+            PremiumStatus.CookiesUnreadable => CookiesUnreadableMessage,
+            PremiumStatus.Unconfirmed => UnconfirmedMessage,
             _ => null,
         };
+
+    /// <summary>
+    /// Folds the session check into the status the input's own metadata gave (#115). Only
+    /// meaningful for a shortfall: a Premium resolve never runs the check.
+    ///
+    /// A verdict about the session overrides whatever the metadata suggested, because without
+    /// <c>artist</c> metadata a bad session was blamed on the upload (94 of the 226 corpus videos
+    /// without it did have Premium formats). <see cref="SessionOutcome.Premium"/> leaves the
+    /// metadata's status alone: the session is fine, so this track was missed on its own account.
+    /// When the check could not resolve either reference track, the metadata's session verdicts
+    /// stand and an upload verdict becomes <see cref="PremiumStatus.Unconfirmed"/>, since it may
+    /// have been the session after all.
+    /// </summary>
+    public static PremiumStatus Reconcile(PremiumStatus fromMetadata, SessionOutcome? check) =>
+        check switch
+        {
+            SessionOutcome.AccountNotPremium => PremiumStatus.AccountNotPremium,
+            SessionOutcome.NotSignedIn => PremiumStatus.NotSignedIn,
+            SessionOutcome.CookiesUnreadable => PremiumStatus.CookiesUnreadable,
+            SessionOutcome.Unknown => fromMetadata
+                is PremiumStatus.AccountNotPremium
+                    or PremiumStatus.NotSignedIn
+                    or PremiumStatus.CookiesUnreadable
+                ? fromMetadata
+                : PremiumStatus.Unconfirmed,
+            _ => fromMetadata,
+        };
+
+    /// <summary>
+    /// True when the session check should run for this resolve: a YouTube input with no Premium
+    /// format, with a cookie source configured. A successful Premium resolve never triggers it.
+    /// </summary>
+    public static bool NeedsSessionCheck(YtDlpMetadata meta, bool expectationHeld) =>
+        expectationHeld && meta is { IsYouTube: true, OffersPremiumFormat: false };
+
+    /// <summary>Advisory when the cookie source could not be read, so the request went out signed out.</summary>
+    public const string CookiesUnreadableMessage =
+        "The cookie source could not be read, so YouTube was asked without a session and Premium "
+        + "audio is unavailable. Nothing is known about the account; fix the cookie source first.";
+
+    /// <summary>
+    /// Advisory when no Premium format was offered and the session could not be tested, because
+    /// neither reference track resolved. Does not blame the upload, which is the point.
+    /// </summary>
+    public const string UnconfirmedMessage =
+        "No Premium format was offered, and the session could not be tested because the reference "
+        + "tracks did not resolve (network or region?). It is not known whether the upload or the "
+        + "session is the cause.";
 
     /// <summary>
     /// Advisory when a premium format was on offer but a different one is being fetched. States the
