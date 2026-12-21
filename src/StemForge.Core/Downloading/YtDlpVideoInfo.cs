@@ -169,21 +169,37 @@ public sealed record YtDlpVideoInfo
 
     /// <summary>
     /// Selects the best audio-only format from the formats list.
-    /// Prefers 44.1 kHz unless the best non-44.1 kHz option has more than 10% higher bitrate
-    /// (audio-separator always resamples to 44.1 kHz, so using a non-44.1 kHz format just adds
-    /// a lossy resampling step with no quality benefit).
+    ///
+    /// YouTube labels its own quality tiers in <c>format_note</c> (see
+    /// <see cref="YtDlpFormat.QualityRank"/>), so when the formats carry that label the choice is
+    /// the highest label on offer, then 44.1 kHz within it (audio-separator always resamples to
+    /// 44.1 kHz, so another rate only adds a lossy step), then bitrate. Formats of one label are
+    /// treated as one quality: 141 and 774 are both "high", and the one that needs no resampling
+    /// wins although 774 has the higher bitrate (#115, settling #82).
+    ///
+    /// When no format carries a label (other sites), the bitrate rule applies: prefer 44.1 kHz
+    /// unless the best other format has more than 11.1% higher bitrate (a non-44.1 kHz format is
+    /// scored at 90% of its bitrate, and 1 / 0.9 is 1.111).
     /// </summary>
     public YtDlpFormat SelectBestAudioFormat() =>
         // MaxBy keeps the first maximal element, so ordering non-DRC first makes the bare variant
         // win whenever it ties with its DRC twin, which is the common case (their bitrates differ
         // by a fraction of a percent).
-        AudioOnlyFormats
-            .OrderBy(f => f.IsDrc)
-            .MaxBy(f =>
-                f is { AudioSampleRate: 44100, AudioBitrate: var br441 }
-                    ? br441
-                    : f.AudioBitrate * 0.90
-            )
+        (
+            AudioOnlyFormats.Any(f => f.QualityRank is not null)
+                ? AudioOnlyFormats
+                    .OrderBy(f => f.IsDrc)
+                    .MaxBy(f =>
+                        (f.QualityRank ?? -1, f.AudioSampleRate == 44100 ? 1 : 0, f.AudioBitrate)
+                    )
+                : AudioOnlyFormats
+                    .OrderBy(f => f.IsDrc)
+                    .MaxBy(f =>
+                        f is { AudioSampleRate: 44100, AudioBitrate: var br441 }
+                            ? br441
+                            : f.AudioBitrate * 0.90
+                    )
+        )
         ?? new YtDlpFormat
         {
             FormatId = FormatId,
@@ -291,6 +307,27 @@ public sealed record YtDlpFormat
     /// </summary>
     [JsonPropertyName("language_preference")]
     public int LanguagePreference { get; init; } = -1;
+
+    /// <summary>
+    /// YouTube's own quality tier for this format, read from the end of <c>format_note</c>:
+    /// 0 ultralow, 1 low, 2 medium, 3 high; null when the note carries none (other sites). A
+    /// suffixed format carries the label inside a longer note
+    /// (<c>English (US) original (default), medium</c>), so the last comma-separated part is read.
+    /// 141 and 774 are high, 140 and 251 medium, 249 and 250 low.
+    /// </summary>
+    [JsonIgnore]
+    public int? QualityRank =>
+        FormatNote?.Split(',')[^1].Trim().ToLowerInvariant() switch
+        {
+            "ultralow" => 0,
+            "low" => 1,
+            "medium" => 2,
+            "high" => HighQualityRank,
+            _ => null,
+        };
+
+    /// <summary>The <see cref="QualityRank"/> of YouTube's top tier, <c>high</c>.</summary>
+    public const int HighQualityRank = 3;
 
     /// <summary>BCP-47 language tag of this audio track, when the video has more than one.</summary>
     public string? Language { get; init; }
