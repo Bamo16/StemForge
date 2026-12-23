@@ -35,7 +35,7 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 
 ### Fixed
 
-- **Album and release year missing from downloads** (#114): a download now carries the ALBUM and YEAR yt-dlp reports. The year is `release_year`, else the year of `release_date`.
+- **Album and release year missing from downloads** (#114): a download now carries the ALBUM and YEAR yt-dlp reports. The year is `release_year`, else the year of `release_date`. A year no release can have (before 1890, or past next year) is left out.
 
 - **Settings said "all systems go" before any check had run**: an empty tool snapshot no longer reads as every tool found.
 

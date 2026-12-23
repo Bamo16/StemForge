@@ -75,18 +75,20 @@ public sealed record YtDlpVideoInfo
 
     /// <summary>
     /// The release year as the tag should carry it: yt-dlp's own <c>release_year</c>, else the year
-    /// of <c>release_date</c>. The two can disagree on one video, and the explicit year wins.
+    /// of <c>release_date</c>. The two can disagree on one video, and the explicit year wins. A year
+    /// before recorded music or still to come is the uploader's mistake and is ignored.
     /// </summary>
     [JsonIgnore]
     public int? EffectiveReleaseYear =>
-        ReleaseYear
-        ?? (
-            ReleaseDate is { Length: >= 4 } date
-            && int.TryParse(date.AsSpan(0, 4), out var year)
-            && year > 0
+        Plausible(ReleaseYear)
+        ?? Plausible(
+            ReleaseDate is { Length: >= 4 } date && int.TryParse(date.AsSpan(0, 4), out var year)
                 ? year
                 : null
         );
+
+    private static int? Plausible(int? year) =>
+        year >= 1890 && year <= DateTime.UtcNow.Year + 1 ? year : null;
 
     public string? Album { get; init; }
 

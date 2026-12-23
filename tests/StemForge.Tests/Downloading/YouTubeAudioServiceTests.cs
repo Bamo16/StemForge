@@ -85,6 +85,19 @@ public sealed class YouTubeAudioServiceTests
         Assert.Equal(2026, dateOnly.EffectiveReleaseYear);
     }
 
+    [Theory]
+    [InlineData("\"release_year\": 1048", null)]
+    [InlineData("\"release_year\": 2526", null)]
+    [InlineData("\"release_year\": 2526, \"release_date\": \"20230101\"", 2023)]
+    public void DeserializeVideoInfo_AYearNoReleaseCanHave_IsIgnored(string fields, int? year)
+    {
+        var info = YouTubeAudioService.DeserializeVideoInfo(
+            $$"""{"title": "T", {{fields}}, "formats": []}"""
+        );
+
+        Assert.Equal(year, info.EffectiveReleaseYear);
+    }
+
     [Fact]
     public void DeserializeVideoInfo_WithNonJsonPrefixLines_ParsesCorrectly()
     {
