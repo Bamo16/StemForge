@@ -539,13 +539,11 @@ internal sealed class DownloadCommand : AsyncCommand<DownloadCommand.Settings>
 
             if (!outcome.Succeeded || outcome.Meta is not { } meta)
             {
-                results.Add(
-                    new FormatListResult(
-                        normalizedUrl,
-                        false,
-                        outcome.FailureReason ?? "resolution failed"
-                    )
-                );
+                var reason = outcome.FailureReason ?? "resolution failed";
+                if (!settings.Json)
+                    Console.Error.WriteLine($"Error: {normalizedUrl}: {reason}");
+
+                results.Add(new FormatListResult(normalizedUrl, false, reason));
                 continue;
             }
 

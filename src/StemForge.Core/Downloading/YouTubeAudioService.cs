@@ -92,7 +92,10 @@ public sealed class YouTubeAudioService(
                 );
             }
             catch (ProcessRunner.ProcessFailedException ex)
-                when (ex.Stderr.Contains("cookie", StringComparison.OrdinalIgnoreCase))
+                when (ex.Stderr.Contains("cookie", StringComparison.OrdinalIgnoreCase)
+                    // A sign-in error names --cookies too, and says nothing about the source.
+                    && ResolveFailure.Classify(ex.Stderr) != ResolveFailureKind.AuthRequired
+                )
             {
                 // Unreadable cookies (Chrome locks its database and, on Windows, encrypts it so
                 // only Chrome can read it) shouldn't cost the download; premium formats are what

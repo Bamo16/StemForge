@@ -428,6 +428,37 @@ public sealed class YouTubeAudioServiceTests
         Assert.DoesNotContain("--cookies-from-browser", runner.Calls[1]);
     }
 
+    // yt-dlp's sign-in errors mention --cookies, which is not a sign the cookies are unreadable.
+    [Fact]
+    public async Task ResolveAsync_SignInRequired_WithCookies_IsNotReportedAsUnreadableCookies()
+    {
+        var runner = new CookieFailingRunner(
+            ValidJson,
+            "ERROR: [youtube] abc: Sign in to confirm your age. Use --cookies-from-browser "
+                + "or --cookies for the authentication."
+        );
+        var settings = new AppSettings { YtdlpCookiesFromBrowser = "chrome" };
+        settings.SetToolPathOverride(ToolKind.Ytdlp, "yt-dlp");
+        var paths = new AppPaths(settings, PlatformInfo.Current);
+        var svc = new YouTubeAudioService(
+            runner,
+            paths,
+            new YtdlpUpdater(runner, paths, TimeProvider.System)
+        );
+
+        var ex = await Assert.ThrowsAsync<ResolveFailedException>(() =>
+            svc.ResolveAsync(
+                "https://youtu.be/test",
+                settings,
+                null,
+                TestContext.Current.CancellationToken
+            )
+        );
+
+        Assert.Equal(ResolveFailureKind.AuthRequired, ex.Kind);
+        Assert.Single(runner.Calls);
+    }
+
     // ── English names from YouTube Music (#86) ──────────────────────────────
 
     private const string JapaneseTrackJson = """
@@ -544,7 +575,10 @@ public sealed class YouTubeAudioServiceTests
     }
 
     // yt-dlp fails with a cookie error whenever cookies are passed, and succeeds without them.
-    private sealed class CookieFailingRunner(string json) : IProcessRunner
+    private sealed class CookieFailingRunner(
+        string json,
+        string stderr = "ERROR: Could not copy Chrome cookie database."
+    ) : IProcessRunner
     {
         public List<IReadOnlyList<string>> Calls { get; } = [];
 
@@ -560,11 +594,7 @@ public sealed class YouTubeAudioServiceTests
             Calls.Add(argList);
 
             return argList.Contains("--cookies-from-browser")
-                ? throw new ProcessRunner.ProcessFailedException(
-                    fileName,
-                    1,
-                    "ERROR: Could not copy Chrome cookie database."
-                )
+                ? throw new ProcessRunner.ProcessFailedException(fileName, 1, stderr)
                 : Task.FromResult(new ProcessRunner.Result(0, json, string.Empty));
         }
 

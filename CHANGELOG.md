@@ -8,6 +8,11 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 
 - **`download --require-premium` and `session`** (#115, require Premium or refuse before downloading, and check the session against a known track): `--require-premium` fetches a Premium format (Premium and labelled `high`, today 141 or 774) or fails the input before anything is written, with `premiumStatus` on the failed row. `stemforge-cli session [--json]` tests the configured cookies against a reference track (`dQw4w9WgXcQ`, backup `9bZkp7q19f0`) and reports `Premium`, `AccountNotPremium`, `NotSignedIn`, `CookiesUnreadable`, `NoCookieSource` or `Unknown`. `download` and `--list-formats` run the check by themselves on a shortfall, at most once per invocation, so a bad session is no longer blamed on an upload without `artist` metadata; rows gain `sessionCheck`, `--list-formats --json` gains `premiumStatus`, and two statuses are new: `CookiesUnreadable` (replacing the silent `NotApplicable` for unread cookies) and `Unconfirmed`. ADR 0013 is amended.
 
+### Fixed
+
+- **A video that needs a sign-in no longer blames the cookies** (#76, distinguish why a URL failed to resolve): yt-dlp's sign-in error names `--cookies`, so with a cookie source set it was reported as unreadable cookies and resolved a second time.
+- **`download --list-formats` says why a URL failed** (#76): without `--json` it printed only yt-dlp's own error.
+
 ### Changed
 
 - **Source format chosen by YouTube's quality label** (#115, settles #82): the label in `format_note` comes first, then 44.1 kHz, then bitrate, so 141 is taken over 774 and 140 over 251 (on *God's Plan*, 774 at 298 kbps used to beat 141 at 258 kbps, the same tier). Sites without the label keep the bitrate rule, whose margin is 11.1%.
