@@ -186,6 +186,20 @@ resolves a reference track that offers Premium audio (Rick Astley, `dQw4w9WgXcQ`
 
 With `--json`, `download` also reports what identifies the source: `extractorKey` (yt-dlp's, such as `Soundcloud` or `Generic`), `id`, `isGeneric` (a direct link to a media file, whose own `TITLE` tag is left alone), `uploader`, `uploadDate`, `releaseYear`, `album`, `albumArtist` and `trackNumber`, each null when the source does not say.
 
+### Getting a cover picture
+
+```
+stemforge-cli cover <video id or link> <path> [--json] [--cookies-from-browser <name>]
+```
+
+writes the picture `download` would embed to `<path>`, with no audio downloaded: the square YouTube Music art where there is one, else the video thumbnail. A file already there is replaced. The bytes are written as served (JPEG, PNG or WebP), whatever the path is called. For an id that starts with `-`, pass a link.
+
+```json
+{"succeeded":true,"path":"C:\\covers\\style.jpg","width":544,"height":544,"source":"music","reason":null,"error":null}
+```
+
+`source` is `music` for a square picture and `video` for any other shape. On failure the exit code is 1, nothing is written, and `reason` is `NoPicture` (the video has none) or `Failed` (it could not be got, and may be on another try), with the cause in `error`.
+
 ### Streaming progress (`separate --progress json`)
 
 `--json` stays silent until the run ends. A program that wants to show progress, or to tell a working run from a wedged one, passes `--progress json` instead: stdout carries one JSON object per line, flushed per line, and the last line is always a `result`. It cannot be combined with `--json`. stderr stays human and diagnostic (warnings, errors, the `Resolving ...` note), so a caller that drains stdout before stderr cannot deadlock on progress.
@@ -378,7 +392,7 @@ src/StemForge/             Avalonia GUI
   Services/                GUI-only services (job queue, DI wiring)
   Assets/                  embedded resources (app icon, etc.)
 src/StemForge.Cli/         stemforge-cli console app
-  Commands/                separate, download, presets, tools, setup, art-track, fill-tags
+  Commands/                separate, download, presets, tools, setup, art-track, fill-tags, cover
   Progress/                terminal progress rendering
 tests/StemForge.Tests/     xUnit test project
 ```

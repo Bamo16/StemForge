@@ -46,6 +46,9 @@ app.Configure(config =>
         .AddCommand<ArtTrackCommand>("art-track")
         .WithDescription("Find the YouTube Music song (Art Track) that matches a video.");
     config
+        .AddCommand<CoverCommand>("cover")
+        .WithDescription("Write a video's cover picture to a file, without downloading audio.");
+    config
         .AddCommand<FillTagsCommand>("fill-tags")
         .WithDescription(
             "Fill empty tags of downloaded files from yt-dlp metadata, leaving audio, cover and filled tags alone."

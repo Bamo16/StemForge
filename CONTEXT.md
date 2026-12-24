@@ -59,6 +59,9 @@ One audio-only candidate a URL source offers, identified by a format id assigned
 Two kinds of candidate are excluded before any of that, because neither is the source audio as recorded: an **AI auto-dub** (a synthesised-speech translation, which YouTube produces by separating the original's vocal stem and remixing, so it is already-separated audio) and a **DRC variant** (a dynamic-range-compressed copy of another candidate, retained only when it is the sole route to that quality rung). A candidate's format id is not a stable name on such sources: an id may carry a per-video suffix, so only the leading **itag** may be compared against a known set.
 _Avoid_: "format" unqualified, and "audio format" — both collide with [[Output format]], which sits at the opposite end of the pipeline. A source format is what StemForge fetches **from**; an output format is what it writes **to**.
 
+### Cover picture
+The image StemForge takes to stand for a URL source: the square YouTube Music art where there is one, else the video's thumbnail. It is embedded in a downloaded file, or written on its own without fetching audio.
+
 ### Output format
 The container and codec StemForge encodes an acquired or separated file into (`flac`, `mp3`, `wav`). Independent of the [[Source format]]: any source format may be transcoded to any output format, and every URL acquisition is normalised to 44.1 kHz on the way, because separation [[Model]]s operate at that rate.
 

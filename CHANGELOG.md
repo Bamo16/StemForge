@@ -6,6 +6,8 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 
 ### Added
 
+- **`cover`** (#117, a command that returns a video's cover picture): `stemforge-cli cover <video id or link> <path> [--json]` writes the picture `download` would embed (the square YouTube Music art where there is one, else the video thumbnail) without downloading audio, and reports its path, size and `source` (`music` or `video`). A failure says whether the video has no picture (`NoPicture`) or it could not be got (`Failed`).
+
 - **`download --require-premium` and `session`** (#115, require Premium or refuse before downloading, and check the session against a known track): `--require-premium` fetches a Premium format (Premium and labelled `high`, today 141 or 774) or fails the input before anything is written, with `premiumStatus` on the failed row. `stemforge-cli session [--json]` tests the configured cookies against a reference track (`dQw4w9WgXcQ`, backup `9bZkp7q19f0`) and reports `Premium`, `AccountNotPremium`, `NotSignedIn`, `CookiesUnreadable`, `NoCookieSource` or `Unknown`. `download` and `--list-formats` run the check by themselves on a shortfall, at most once per invocation, so a bad session is no longer blamed on an upload without `artist` metadata; rows gain `sessionCheck`, `--list-formats --json` gains `premiumStatus`, and two statuses are new: `CookiesUnreadable` (replacing the silent `NotApplicable` for unread cookies) and `Unconfirmed`. ADR 0013 is amended.
 
 ### Fixed
