@@ -14,6 +14,10 @@ public static class SessionMessages
             SessionOutcome.NotSignedIn =>
                 "The cookie source is read, but its session is not signed in to YouTube. "
                     + "Sign in again in that browser.",
+            SessionOutcome.Undetermined =>
+                "Can't tell the session state: YouTube's page did not say whether the session is "
+                    + "signed in, or what it said disagrees with the formats offered. YouTube has "
+                    + "probably changed, and StemForge needs an update.",
             SessionOutcome.CookiesUnreadable =>
                 "The cookie source could not be read, so YouTube was asked without a session.",
             SessionOutcome.NoCookieSource =>

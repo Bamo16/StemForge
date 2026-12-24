@@ -276,6 +276,7 @@ public partial class SeparateViewModel : PageViewModelBase
     [NotifyPropertyChangedFor(nameof(HasNoPremiumLadder))]
     [NotifyPropertyChangedFor(nameof(HasAccountNotPremium))]
     [NotifyPropertyChangedFor(nameof(HasNotSignedIn))]
+    [NotifyPropertyChangedFor(nameof(HasUnconfirmedPremium))]
     [NotifyPropertyChangedFor(nameof(HasPremiumNotSelected))]
     [NotifyPropertyChangedFor(nameof(PremiumAdvisoryMessage))]
     [NotifyPropertyChangedFor(nameof(HasPremiumAdvisory))]
@@ -286,6 +287,7 @@ public partial class SeparateViewModel : PageViewModelBase
     public bool HasNoPremiumLadder => UrlPremiumStatus is PremiumStatus.NoPremiumLadder;
     public bool HasAccountNotPremium => UrlPremiumStatus is PremiumStatus.AccountNotPremium;
     public bool HasNotSignedIn => UrlPremiumStatus is PremiumStatus.NotSignedIn;
+    public bool HasUnconfirmedPremium => UrlPremiumStatus is PremiumStatus.Unconfirmed;
     public bool HasPremiumNotSelected => UrlPremiumStatus is PremiumStatus.PremiumNotSelected;
 
     /// <summary>

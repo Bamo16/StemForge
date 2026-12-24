@@ -324,6 +324,68 @@ public sealed class YouTubeAudioServiceTests
     }
 
     [Fact]
+    public async Task ProbeSessionAsync_ReadsTheSessionOffThePagesYtdlpWrote_ThenRemovesThem()
+    {
+        // #116: the session probe has yt-dlp write the pages it fetched (--write-pages, into its
+        // working directory) and reads YouTube's own LOGGED_IN off the watch page.
+        var fake = new FakeProcessRunner
+        {
+            InWorkingDirectory = dir =>
+                File.WriteAllText(
+                    Path.Combine(dir, "abc_https_-_www.youtube.com_watchv=abc.dump"),
+                    """ytcfg.set({"LOGGED_IN":false}); {"topbarLogoRenderer":{"iconImage":{"iconType":"YOUTUBE_LOGO"}}}"""
+                ),
+        };
+        fake.Setup("yt-dlp", ValidJson);
+
+        var meta = await BuildService(fake)
+            .ProbeSessionAsync(
+                "https://www.youtube.com/watch?v=abc",
+                new AppSettings { YtdlpCookiesFromBrowser = "firefox" },
+                TestContext.Current.CancellationToken
+            );
+
+        Assert.Equal(new YouTubePageSession(false, false), meta.PageSession);
+        Assert.Contains("--write-pages", fake.Calls[^1].Args);
+        var dir = Assert.Single(fake.WorkingDirectories);
+        Assert.False(Directory.Exists(dir));
+    }
+
+    [Fact]
+    public async Task ProbeSessionAsync_NoPagesWritten_SaysNothing()
+    {
+        var fake = new FakeProcessRunner();
+        fake.Setup("yt-dlp", ValidJson);
+
+        var meta = await BuildService(fake)
+            .ProbeSessionAsync(
+                "https://www.youtube.com/watch?v=abc",
+                new AppSettings { YtdlpCookiesFromBrowser = "firefox" },
+                TestContext.Current.CancellationToken
+            );
+
+        Assert.Equal(new YouTubePageSession(null, null), meta.PageSession);
+    }
+
+    [Fact]
+    public async Task ResolveAsync_DoesNotWritePages()
+    {
+        var fake = new FakeProcessRunner();
+        fake.Setup("yt-dlp", ValidJson);
+
+        var meta = await BuildService(fake)
+            .ResolveAsync(
+                "https://youtu.be/abc",
+                new AppSettings(),
+                ct: TestContext.Current.CancellationToken
+            );
+
+        Assert.Null(meta.PageSession);
+        Assert.DoesNotContain("--write-pages", fake.Calls[^1].Args);
+        Assert.Empty(fake.WorkingDirectories);
+    }
+
+    [Fact]
     public async Task ResolveAsync_ArtistPresent_DisplayTitleIncludesArtist()
     {
         var fake = new FakeProcessRunner();

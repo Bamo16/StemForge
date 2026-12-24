@@ -99,6 +99,24 @@ public sealed class ProcessRunner : IProcessRunner
             captureStdout: true
         );
 
+    public Task<Result> RunStreamingStderrInAsync(
+        string workingDirectory,
+        string fileName,
+        IEnumerable<string> args,
+        IProgress<string>? stderrProgress = null,
+        CancellationToken ct = default
+    ) =>
+        CoreAsync(
+            fileName,
+            args,
+            stderrProgress,
+            throwOnFailure: true,
+            logRawLines: true,
+            ct,
+            captureStdout: true,
+            workingDirectory
+        );
+
     /// <summary>
     /// Runs <paramref name="producer"/> with its stdout feeding <paramref name="consumer"/>'s stdin,
     /// streaming both stderrs to <paramref name="progress"/>. Throws for the producer's failure
@@ -224,7 +242,8 @@ public sealed class ProcessRunner : IProcessRunner
         bool throwOnFailure,
         bool logRawLines,
         CancellationToken ct,
-        bool captureStdout = false
+        bool captureStdout = false,
+        string? workingDirectory = null
     )
     {
         var argList = args as IReadOnlyList<string> ?? [.. args];
@@ -240,6 +259,7 @@ public sealed class ProcessRunner : IProcessRunner
             RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
+            WorkingDirectory = workingDirectory ?? string.Empty,
         }.WithEnvironmentVariables(("PYTHONIOENCODING", "utf-8"), ("PYTHONUTF8", "1"));
 
         // Tie the child's lifetime to ours on platforms that support it, so a hard crash or

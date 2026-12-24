@@ -2,8 +2,8 @@ namespace StemForge.Tests.Downloading;
 
 /// <summary>
 /// The shortfall rule from ADR 0013. The format ids are the real ones: 141 and 774 are withheld
-/// even from a signed-in free account, 250 is session-gated (shown to any signed-in account), and
-/// 139/140/249/251 are offered to anyone.
+/// even from a signed-in free account, and 139/249/250/140/251 are offered to anyone (250 since
+/// yt-dlp 2026.12.22, #116), so a resolve's formats no longer say whether it was signed in.
 /// </summary>
 public sealed class PremiumExpectationTests
 {
@@ -79,10 +79,10 @@ public sealed class PremiumExpectationTests
     }
 
     [Fact]
-    public void Evaluate_MusicTrackWithNothingGated_IsNotSignedIn()
+    public void Evaluate_MusicTrackWithoutPremium_IsUnconfirmed()
     {
-        // The logged-out format set. A signed-in free account would still have been shown the
-        // session-gated rungs, so their total absence on a music track means no session at all.
+        // A music track always has the ladder, so its absence is the session's doing, but the
+        // formats cannot say whether it is signed out or a free account: the session check does.
         var meta = Build(
             "youtube",
             selected: "140",
@@ -90,17 +90,16 @@ public sealed class PremiumExpectationTests
             artist: "Nu:Tone"
         );
         Assert.Equal(
-            PremiumStatus.NotSignedIn,
+            PremiumStatus.Unconfirmed,
             PremiumExpectation.Evaluate(meta, expectationHeld: true)
         );
     }
 
     [Fact]
-    public void Evaluate_MusicTrackWithSessionGatedButNoPremium_IsAccountNotPremium()
+    public void Evaluate_MusicTrackWith250ButNoPremium_IsUnconfirmed_NotAccountNotPremium()
     {
-        // What a signed-in free account sees: 250 is session-gated and shown to it, while 141 and
-        // 774 are withheld (0/552 in the corpus). All 326 music-typed sources carry both, so the
-        // ladder exists and the account simply cannot reach it. Not a broken session.
+        // #116: 250 used to prove a session, so this read as a free account. A signed-out request
+        // is offered 250 too now, so the formats prove nothing about the session.
         var meta = Build(
             "youtube",
             selected: "140",
@@ -108,7 +107,7 @@ public sealed class PremiumExpectationTests
             artist: "Nu:Tone"
         );
         Assert.Equal(
-            PremiumStatus.AccountNotPremium,
+            PremiumStatus.Unconfirmed,
             PremiumExpectation.Evaluate(meta, expectationHeld: true)
         );
     }
@@ -194,7 +193,7 @@ public sealed class PremiumExpectationTests
     public void Evaluate_NoPremiumOffered_StillDiagnosesTheSession()
     {
         // Guard on the new arm's placement: it must not swallow the outcomes below it. With no
-        // premium format on offer, a music track with session evidence is still the account case.
+        // premium format on offer, a music track is still the session's question.
         var meta = Build(
             "youtube",
             selected: "140",
@@ -203,7 +202,7 @@ public sealed class PremiumExpectationTests
         );
 
         Assert.Equal(
-            PremiumStatus.AccountNotPremium,
+            PremiumStatus.Unconfirmed,
             PremiumExpectation.Evaluate(meta, expectationHeld: true)
         );
     }
@@ -217,19 +216,17 @@ public sealed class PremiumExpectationTests
     }
 
     [Fact]
-    public void Evaluate_NonMusicSourceWithSessionGatedButNoPremium_IsSourceHasNoPremiumAudio()
+    public void Evaluate_NonMusicSourceWith250ButNoPremium_IsNoPremiumLadder()
     {
-        // The music-video case. 250 is gated but 61 kbps, losing to the freely-available 140 at
-        // 130 kbps, so this source has no premium audio to give. The session is provably alive,
-        // so nothing here should point at the user's cookies.
+        // The music-video case. 250 no longer proves a session (#116), so the upload is described
+        // as an upload; the session check, not this, decides whether the session is to blame.
         var meta = Build("youtube", selected: "140", candidates: ["249", "250", "140", "251"]);
         Assert.Equal(
-            PremiumStatus.SourceHasNoPremiumAudio,
+            PremiumStatus.NoPremiumLadder,
             PremiumExpectation.Evaluate(meta, expectationHeld: true)
         );
         Assert.False(meta.SelectedFormatIsPremium);
         Assert.False(meta.OffersPremiumFormat);
-        Assert.True(meta.HasAuthenticatedSessionEvidence);
     }
 
     [Theory]
@@ -252,20 +249,20 @@ public sealed class PremiumExpectationTests
     {
         var meta = Build("YouTube", selected: "140", candidates: ["140"], artist: "Nu:Tone");
         Assert.Equal(
-            PremiumStatus.NotSignedIn,
+            PremiumStatus.Unconfirmed,
             PremiumExpectation.Evaluate(meta, expectationHeld: true)
         );
     }
 
     [Fact]
-    public void Evaluate_NoCandidateList_IsNotSignedIn()
+    public void Evaluate_NoCandidateList_IsUnconfirmed()
     {
         // A resolve that produced no candidate list cannot show evidence of authentication.
         // Reporting a shortfall is the honest outcome; it is also what a badly degraded
         // resolve looks like, which is exactly when the user wants to hear about it.
         var meta = Build("youtube", selected: "140", candidates: null, artist: "Nu:Tone");
         Assert.Equal(
-            PremiumStatus.NotSignedIn,
+            PremiumStatus.Unconfirmed,
             PremiumExpectation.Evaluate(meta, expectationHeld: true)
         );
     }
@@ -278,7 +275,7 @@ public sealed class PremiumExpectationTests
     {
         ["139"] = 49,
         ["249"] = 46,
-        ["250"] = 61, // gated, but below the free formats
+        ["250"] = 61, // offered without a session since yt-dlp 2026.12.22 (#116)
         ["140"] = 130,
         ["251"] = 129,
         ["141"] = 258,

@@ -170,18 +170,19 @@ A format counts only when it is Premium and YouTube labels it `high` (today `141
 stemforge-cli session [--json] [--cookies-from-browser <name>]
 ```
 
-resolves a reference track that offers Premium audio (Rick Astley, `dQw4w9WgXcQ`; PSY, `9bZkp7q19f0`, when the first cannot be resolved or offers none), with no download and using the configured cookies, and reports what that says about the session. A metadata resolve takes about ten seconds. The exit code is 0 for `Premium` and 1 for everything else.
+resolves a reference track that offers Premium audio (Rick Astley, `dQw4w9WgXcQ`; PSY, `9bZkp7q19f0`, when the first cannot be resolved or offers none), with no download and using the configured cookies, and reports what that says about the session. Signed in or not is what YouTube's own watch page says (yt-dlp writes the pages it fetched to a temporary folder, which is read and removed). A metadata resolve takes about ten seconds. The exit code is 0 for `Premium` and 1 for everything else.
 
 | outcome | when |
 | --- | --- |
-| `Premium` | either track offers a Premium format |
-| `AccountNotPremium` | neither does, but a session-gated format is present |
-| `NotSignedIn` | neither does, and nothing gated is present |
+| `Premium` | YouTube says signed in, and either track offers a Premium format |
+| `AccountNotPremium` | YouTube says signed in and shows no Premium logo, and neither track offers a Premium format |
+| `NotSignedIn` | YouTube says the session is not signed in |
+| `Undetermined` | a track resolved, but YouTube's page did not say whether the session is signed in, or what it said disagrees with the formats (YouTube changed; StemForge needs an update) |
 | `CookiesUnreadable` | the cookie source could not be read |
 | `NoCookieSource` | none is configured |
 | `Unknown` | neither track could be resolved (network, region, taken down) |
 
-`download` and `download --list-formats` run the same check by themselves, at most once per invocation, whenever a YouTube input has no Premium format and a cookie source is configured; a successful Premium resolve never triggers it. It exists because an upload without `artist` metadata used to be blamed for a shortfall that a bad session caused. The row's `premiumStatus` now follows the check: `AccountNotPremium`, `NotSignedIn` and `CookiesUnreadable` are reported whatever the input's own metadata suggested; after `Premium` the status from the metadata stands (the session is fine, this track was missed on its own account); after `Unknown` it is `AccountNotPremium` or `NotSignedIn` if the metadata said so, else `Unconfirmed`. `sessionCheck` carries the check's own outcome, and is null when no check ran.
+`download` and `download --list-formats` run the same check by themselves, at most once per invocation, whenever a YouTube input has no Premium format and a cookie source is configured; a successful Premium resolve never triggers it. It exists because an upload without `artist` metadata used to be blamed for a shortfall that a bad session caused. A music track's formats alone cannot tell a signed-out session from a free account, so its status before the check is `Unconfirmed`. The row's `premiumStatus` follows the check: `AccountNotPremium`, `NotSignedIn` and `CookiesUnreadable` are reported whatever the input's own metadata suggested, and `Undetermined` becomes `SessionUndetermined`; after `Premium` a music track is `SourceHasNoPremiumAudio` and an upload keeps its status (the session is fine, this track was missed on its own account); after `Unknown` it is `CookiesUnreadable` if the metadata said so, else `Unconfirmed`. `sessionCheck` carries the check's own outcome, and is null when no check ran.
 
 With `--json`, `download` also reports what identifies the source: `extractorKey` (yt-dlp's, such as `Soundcloud` or `Generic`), `id`, `isGeneric` (a direct link to a media file, whose own `TITLE` tag is left alone), `uploader`, `uploadDate`, `releaseYear`, `album`, `albumArtist` and `trackNumber`, each null when the source does not say.
 

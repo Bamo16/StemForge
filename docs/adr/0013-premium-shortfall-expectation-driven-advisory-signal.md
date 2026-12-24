@@ -26,6 +26,10 @@ Six outcomes follow, distinguished by three facts, and only two of them are the 
 | video upload | session-gated only | source has no Premium audio | nothing; try a song version |
 | video upload | none at all | no [[Premium ladder]] | nothing; try a song version |
 
+*Superseded 2026-12-23 (#116):* the "session-gated" column no longer exists, because format `250`
+is offered to a signed-out request too. The session rows are now settled by the session check from
+YouTube's watch page; see *Amended 2026-12-23* below.
+
 The second row is tested before every row below it. Those all explain why no premium format was on
 offer, so when one *is* on offer and simply was not taken, each of them is false; the account row in
 particular would tell a paying subscriber their account has no Premium. The row is reachable only by
@@ -142,6 +146,55 @@ refines:
   on offer, then 44.1 kHz, then bitrate. It is a choice, not a measurement: a pair is treated as one
   quality, and the one that needs no resampling is taken, though #82 argues Opus may be slightly
   better at a similar bitrate. Formats with no such label (other sites) keep the bitrate rule.
+
+## Amended 2026-12-23 (#116): signed in is read from YouTube's page, not from format 250
+
+**Why 250 stopped working.** The table above and the session check both took format `250` as proof
+of a signed-in session. With yt-dlp 2026.12.22, a request with no cookies at all is offered `250`
+(on every video tried), so a signed-out session passed the sign-in test, failed the Premium test,
+and was reported as `AccountNotPremium`: the wrong fix for a dead session, and no way for a caller
+to tell the two apart. Whether YouTube widened `250` or yt-dlp's default clients changed, the
+format set no longer separates the states. `250` is dropped from the gated set; only `141` and
+`774` remain, and they say Premium, not signed in.
+
+**The new signal**, measured against real YouTube on 2026-12-23 (yt-dlp 2026.12.22, reference
+`dQw4w9WgXcQ`, backup `9bZkp7q19f0`):
+
+| signal | no cookies | header-only cookie file | forged/expired cookies | Premium session |
+| --- | --- | --- | --- | --- |
+| format 250 offered | yes | yes | yes | yes |
+| format 139 offered | yes | yes | yes | no |
+| 141 / 774 offered | no | no | no | yes |
+| watch page `ytcfg` `LOGGED_IN` | `false` | `false` | `false` | `true` |
+| watch page top-bar logo | `YOUTUBE_LOGO` | `YOUTUBE_LOGO` | `YOUTUBE_LOGO` | `YOUTUBE_PREMIUM_LOGO` |
+| yt-dlp verbose: "Found YouTube account cookies" | no | no | yes | yes |
+| yt-dlp warning: "cookies are no longer valid" | no | no | yes | no |
+| yt-dlp verbose: "Detected YouTube Premium subscription" | no | no | no | yes |
+
+A zero-byte or non-Netscape cookie file makes yt-dlp refuse it, so it is `CookiesUnreadable`, as
+before. No signed-in account without Premium was available to measure; `LOGGED_IN` true with the
+plain logo is what yt-dlp itself takes as a free account.
+
+`LOGGED_IN` is chosen because it is YouTube's own statement and is explicit both ways, so its
+absence can be told from "signed out". The other candidates were rejected: `139`'s withdrawal is
+the same kind of format inference that just broke; yt-dlp's messages depend on its debug wording,
+and a signed-out session with no account cookies is shown only by a message's absence. yt-dlp's
+JSON carries none of it, so the session check runs yt-dlp with `--write-pages` in a temporary
+folder, reads `LOGGED_IN` and the logo from the pages, and removes the folder. Only the session
+check does this; ordinary resolves are unchanged.
+
+**Outcomes.** `NotSignedIn` when the page says signed out. `Premium` when it says signed in and a
+Premium format is offered. `AccountNotPremium` only when it says signed in, shows the plain logo,
+and neither reference offers a Premium format: two signals agreeing. Anything else (no `LOGGED_IN`,
+mixed values, an unknown logo, the Premium logo with no Premium format, Premium formats on a page
+that says signed out) is the new `Undetermined`, reported in the download row as
+`SessionUndetermined` with a warning. It must never fall back to "not Premium" again.
+
+**What the resolve alone says now.** The first table's two session rows are no longer reachable from
+metadata: a music track without a Premium format is `Unconfirmed` until the session check settles
+it, and an upload is `NoPremiumLadder`. After a `Premium` session check, a music track's
+`Unconfirmed` becomes `SourceHasNoPremiumAudio`. The GUI, which does not run the session check,
+shows `Unconfirmed` as a "No Premium offered" note.
 
 ## Open risk
 

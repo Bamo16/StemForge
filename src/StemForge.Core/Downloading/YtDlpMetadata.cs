@@ -26,7 +26,9 @@ public sealed record YtDlpMetadata(
     // The upload's own title when Title is YouTube Music's English form, kept for the provenance.
     string? OriginalTitle = null,
     // Plain notices that the cookie source was broken or unused during this resolve (#76).
-    IReadOnlyList<string>? CookieWarnings = null
+    IReadOnlyList<string>? CookieWarnings = null,
+    // What YouTube's pages said about the session; only the session probe reads them (#116).
+    YouTubePageSession? PageSession = null
 )
 {
     /// <summary>
@@ -121,13 +123,6 @@ public sealed record YtDlpMetadata(
     public bool OffersPremiumFormat =>
         AudioFormats is { } formats
         && formats.Any(f => PremiumFormats.IsPremium(f, formats, Extractor));
-
-    /// <summary>
-    /// True when any candidate format is authentication-gated regardless of its bitrate. Proves
-    /// the browser session is still signed in, even when it bought nothing worth having.
-    /// </summary>
-    public bool HasAuthenticatedSessionEvidence =>
-        AudioFormats is { } formats && PremiumFormats.AnyAuthGated(formats, Extractor);
 
     /// <summary>
     /// Re-points this metadata at the best Premium format for <c>--require-premium</c> (#115), or

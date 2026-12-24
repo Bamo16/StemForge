@@ -35,7 +35,9 @@ public static class AudioFormatInfo
     [
         "141", // AAC LC, 258 kbps, 44.1 kHz — Premium-gated
         "774", // Opus, 257 kbps, 48 kHz — Premium-gated
-        "250", // Opus, ~65 kbps, 48 kHz — session-gated, and worse than the free formats
+        // 250 (Opus, ~65 kbps) was session-gated until yt-dlp 2026.12.22, when a request with no
+        // cookies began to be offered it (#116). It never beat the free formats, so it was never
+        // Premium; it only served as proof of a session, which it no longer is.
     ];
 
     /// <summary>Human-friendly codec name for a raw yt-dlp acodec value.</summary>

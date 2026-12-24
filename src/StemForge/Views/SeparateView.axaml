@@ -562,6 +562,20 @@
                                     <TextBlock Classes="premiumNoteText" Text="Video upload" />
                                 </Border>
 
+                                <!-- A music track without Premium formats: the resolve cannot
+                                tell a signed-out session from a free account (#116), and the GUI
+                                does not run the session check, so it says only what it knows. -->
+                                <Border
+                                    Classes="premiumNote"
+                                    IsVisible="{Binding HasUnconfirmedPremium}"
+                                    ToolTip.Tip="{Binding PremiumAdvisoryMessage}"
+                                >
+                                    <TextBlock
+                                        Classes="premiumNoteText"
+                                        Text="No Premium offered"
+                                    />
+                                </Border>
+
                                 <!-- The two actionable causes, kept separate because the fix
                                 differs: re-authenticate, versus check which profile or account
                                 the cookies come from. Amber rather than red: the download still

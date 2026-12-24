@@ -8,8 +8,9 @@ namespace StemForge.Cli;
 internal static class PremiumAdvisory
 {
     /// <summary>
-    /// Null when the outcome needs no comment. "Warning" is reserved for the three outcomes the user
-    /// can act on by fixing their setup; everything else is a "Note" about the source, because a
+    /// Null when the outcome needs no comment. "Warning" is reserved for the outcomes the user can
+    /// act on by fixing their setup, and for a session state the check could not tell (#116);
+    /// everything else is a "Note" about the source, because a
     /// warning the user cannot act on is noise.
     /// </summary>
     internal static string? For(PremiumStatus status) =>
@@ -19,7 +20,8 @@ internal static class PremiumAdvisory
             (
                 PremiumStatus.NotSignedIn
                     or PremiumStatus.AccountNotPremium
-                    or PremiumStatus.CookiesUnreadable,
+                    or PremiumStatus.CookiesUnreadable
+                    or PremiumStatus.SessionUndetermined,
                 { } message
             ) => $"Warning: {message}",
             (_, { } message) => $"Note: {message}",

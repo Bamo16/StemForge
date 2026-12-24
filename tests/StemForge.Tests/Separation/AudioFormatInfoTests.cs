@@ -11,13 +11,13 @@ public sealed class AudioFormatInfoTests
     [Theory]
     [InlineData("141")] // Premium-gated, AAC LC 258 kbps
     [InlineData("774")] // Premium-gated, Opus 257 kbps
-    [InlineData("250")] // session-gated, Opus ~65 kbps: gated, but worse than the free formats
     public void IsAuthGated_GatedId_ReturnsTrue(string formatId) =>
         Assert.True(AudioFormatInfo.IsAuthGated(formatId, "youtube"));
 
     [Theory]
     [InlineData("139")] // HE-AAC, 49 kbps — offered anonymously, withdrawn on sign-in
     [InlineData("249")] // Opus, 46 kbps
+    [InlineData("250")] // Opus, ~65 kbps — session-gated until yt-dlp 2026.12.22 (#116)
     [InlineData("140")] // AAC LC, 130 kbps — the best an unauthenticated request gets
     [InlineData("251")] // Opus, 129 kbps
     public void IsAuthGated_FormatOfferedWithoutAuth_ReturnsFalse(string formatId) =>

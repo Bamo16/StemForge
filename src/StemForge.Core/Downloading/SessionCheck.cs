@@ -6,14 +6,25 @@ namespace StemForge.Core.Downloading;
 /// </summary>
 public enum SessionOutcome
 {
-    /// <summary>A reference track offered a Premium format: the session is signed in to a Premium account.</summary>
+    /// <summary>YouTube's page says signed in, and a reference track offered a Premium format.</summary>
     Premium,
 
-    /// <summary>No reference track offered Premium, but a session-gated format was present: signed in, not Premium.</summary>
+    /// <summary>
+    /// YouTube's page says signed in and shows the plain logo, and no reference track offered a
+    /// Premium format: a signed-in account without Premium.
+    /// </summary>
     AccountNotPremium,
 
-    /// <summary>No reference track offered Premium and nothing gated was present: the session is signed out.</summary>
+    /// <summary>YouTube's page says the session is not signed in.</summary>
     NotSignedIn,
+
+    /// <summary>
+    /// A reference track resolved, but the session state cannot be told: YouTube's page did not
+    /// say whether it was signed in, or what it said disagrees with the formats offered. Reported
+    /// instead of guessing (#116), since a guess is how a signed-out session came to be called
+    /// "not Premium" when format 250 stopped being withheld.
+    /// </summary>
+    Undetermined,
 
     /// <summary>The cookie source could not be read.</summary>
     CookiesUnreadable,
@@ -29,6 +40,12 @@ public enum SessionOutcome
 /// Tests the configured session against tracks that are known to offer Premium audio, so a
 /// shortfall on some other input is blamed on the right thing: a bad session is never read off an
 /// upload's own metadata, which says nothing without <c>artist</c> (ADR 0013, amended).
+///
+/// Signed in or out is what YouTube's watch page says (<see cref="YouTubePageSession"/>), not a
+/// format: format 250 told them apart until yt-dlp 2026.12.22, when a signed-out request began to
+/// be offered it (#116). Premium is the Premium formats, with the page's logo as corroboration
+/// before an account is called "not Premium". Whatever the two cannot settle is
+/// <see cref="SessionOutcome.Undetermined"/>.
 ///
 /// Resolves the reference track, with no download, and the backup only when the first cannot be
 /// resolved or offers no Premium format. On 2026-12-20 both offered 141 and 774, and YouTube
@@ -52,7 +69,7 @@ public sealed class SessionCheck(
 
     /// <summary>A check that resolves through <paramref name="audio"/>, the way every download does.</summary>
     public static SessionCheck For(YouTubeAudioService audio, AppSettings settings) =>
-        new(async (url, s, ct) => await audio.ResolveAsync(url, s, log: null, ct), settings);
+        new(audio.ProbeSessionAsync, settings);
 
     /// <summary>The outcome, running the check on first use and reusing it afterwards.</summary>
     public Task<SessionOutcome> RunAsync(CancellationToken ct = default) =>
@@ -78,7 +95,7 @@ public sealed class SessionCheck(
         var probe = new AppSettings { YtdlpCookiesFromBrowser = settings.YtdlpCookiesFromBrowser };
 
         var anyResolved = false;
-        var anyGated = false;
+        var notPremium = false;
         foreach (var id in new[] { ReferenceVideoId, BackupVideoId })
         {
             YtDlpMetadata meta;
@@ -100,14 +117,34 @@ public sealed class SessionCheck(
                 return SessionOutcome.CookiesUnreadable;
 
             anyResolved = true;
-            if (meta.OffersPremiumFormat)
-                return SessionOutcome.Premium;
-
-            anyGated |= meta.HasAuthenticatedSessionEvidence;
+            switch (meta.PageSession, meta.OffersPremiumFormat)
+            {
+                // Premium formats for a page that says signed out: one of the signals is wrong.
+                case ({ SignedIn: false }, true):
+                    return SessionOutcome.Undetermined;
+                case ({ SignedIn: false }, false):
+                    return SessionOutcome.NotSignedIn;
+                case ({ SignedIn: true }, true):
+                    return SessionOutcome.Premium;
+                // Signed in, no Premium format, and the page agrees there is no Premium. The
+                // backup is still asked, in case only the reference lost its Premium formats.
+                case ({ SignedIn: true, PremiumBadge: false }, false):
+                    notPremium = true;
+                    break;
+                default:
+                    // The page said nothing about the session, or shows the Premium logo while
+                    // no Premium format was offered: undetermined unless the backup settles it.
+                    AppLogger.Debug(
+                        "session",
+                        $"Reference {id} did not settle the session: {meta.PageSession}, "
+                            + $"Premium format offered: {meta.OffersPremiumFormat}"
+                    );
+                    break;
+            }
         }
 
         return !anyResolved ? SessionOutcome.Unknown
-            : anyGated ? SessionOutcome.AccountNotPremium
-            : SessionOutcome.NotSignedIn;
+            : notPremium ? SessionOutcome.AccountNotPremium
+            : SessionOutcome.Undetermined;
     }
 }

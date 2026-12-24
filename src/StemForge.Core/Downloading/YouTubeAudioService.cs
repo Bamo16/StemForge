@@ -28,7 +28,7 @@ public sealed class YouTubeAudioService(
     {
         try
         {
-            return await ResolveCoreAsync(url, settings, log, ct);
+            return await ResolveCoreAsync(url, settings, log, pagesDir: null, ct);
         }
         catch (ProcessRunner.ProcessFailedException ex)
             when (ResolveFailure.Classify(ex.Stderr) is var kind
@@ -40,10 +40,56 @@ public sealed class YouTubeAudioService(
         }
     }
 
+    /// <summary>
+    /// A resolve for the session check (#116): as <see cref="ResolveAsync"/>, with what YouTube's
+    /// own pages said about the session in <see cref="YtDlpMetadata.PageSession"/>. yt-dlp writes
+    /// the pages it fetched (<c>--write-pages</c>) into a temporary folder, which is read and then
+    /// removed: the formats alone stopped telling signed in from signed out when a signed-out
+    /// request began to be offered format 250.
+    /// </summary>
+    public async Task<YtDlpMetadata> ProbeSessionAsync(
+        string url,
+        AppSettings settings,
+        CancellationToken ct = default
+    )
+    {
+        var pagesDir = Path.Combine(Path.GetTempPath(), $"stemforge-session-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(pagesDir);
+        try
+        {
+            var meta = await ResolveCoreAsync(url, settings, log: null, pagesDir, ct);
+            var pages = Directory
+                .EnumerateFiles(pagesDir, "*.dump")
+                .Select(File.ReadAllText)
+                .ToList();
+            return meta with { PageSession = YouTubePageSession.Read(pages) };
+        }
+        catch (ProcessRunner.ProcessFailedException ex)
+            when (ResolveFailure.Classify(ex.Stderr) is var kind
+                && ResolveFailure.Describe(kind) is { } plain
+            )
+        {
+            AppLogger.Debug("yt-dlp", $"Session probe failed ({kind}): {ex.Message}");
+            throw new ResolveFailedException(kind, plain, ex);
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(pagesDir, recursive: true);
+            }
+            catch (IOException ex)
+            {
+                AppLogger.Debug("session", $"Could not remove {pagesDir}: {ex.Message}");
+            }
+        }
+    }
+
     private async Task<YtDlpMetadata> ResolveCoreAsync(
         string url,
         AppSettings settings,
         IProgress<string>? log,
+        string? pagesDir,
         CancellationToken ct
     )
     {
@@ -74,22 +120,24 @@ public sealed class YouTubeAudioService(
         // find deno on PATH itself. ArgumentList handles OS-level quoting; no embedded quotes needed.
         if (File.Exists(_paths.Deno))
             args.AddRange(["--js-runtimes", $"deno:{_paths.Deno}"]);
+        if (pagesDir is not null)
+            args.Add("--write-pages");
         args.Add(url);
+
+        Task<ProcessRunner.Result> Run(IEnumerable<string> a) =>
+            pagesDir is null
+                ? _runner.RunStreamingStderrAsync(_paths.Ytdlp, a, log, ct: ct)
+                : _runner.RunStreamingStderrInAsync(pagesDir, _paths.Ytdlp, a, log, ct);
 
         // Stderr streams live (yt-dlp info lines); stdout (the JSON blob) is captured silently.
         ProcessRunner.Result result;
         if (CookieArgs(settings.YtdlpCookiesFromBrowser) is not { } cookieArgs)
-            result = await _runner.RunStreamingStderrAsync(_paths.Ytdlp, args, log, ct: ct);
+            result = await Run(args);
         else
         {
             try
             {
-                result = await _runner.RunStreamingStderrAsync(
-                    _paths.Ytdlp,
-                    [.. cookieArgs, .. args],
-                    log,
-                    ct: ct
-                );
+                result = await Run([.. cookieArgs, .. args]);
             }
             catch (ProcessRunner.ProcessFailedException ex)
                 when (ex.Stderr.Contains("cookie", StringComparison.OrdinalIgnoreCase)
@@ -107,7 +155,7 @@ public sealed class YouTubeAudioService(
                 log?.Report($"WARNING: {message}");
                 cookieWarnings.Add(message);
 
-                result = await _runner.RunStreamingStderrAsync(_paths.Ytdlp, args, log, ct: ct);
+                result = await Run(args);
             }
         }
 

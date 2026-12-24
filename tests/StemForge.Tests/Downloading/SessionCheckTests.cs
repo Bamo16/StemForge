@@ -4,7 +4,8 @@ namespace StemForge.Tests.Downloading;
 
 /// <summary>
 /// The session check (#115) against stubbed resolves: no network, no yt-dlp. Format ids and
-/// bitrates are the real ones: 141 and 774 are Premium, 250 is session-gated, 140 and 251 are free.
+/// bitrates are the real ones: 141 and 774 are Premium; 139, 249, 250, 140 and 251 are offered
+/// without a session (250 since yt-dlp 2026.12.22, #116).
 /// </summary>
 public sealed class SessionCheckTests
 {
@@ -44,7 +45,7 @@ public sealed class SessionCheckTests
     [Fact]
     public async Task ReferenceOffersPremium_IsPremium_AndNeverAsksForTheBackup()
     {
-        var stub = new Stub { [Reference] = Meta("141", "774", "140") };
+        var stub = new Stub { [Reference] = Premium("141", "774", "140") };
         var outcome = await new SessionCheck(stub.Resolve, _withCookies).RunAsync(
             TestContext.Current.CancellationToken
         );
@@ -56,7 +57,7 @@ public sealed class SessionCheckTests
     [Fact]
     public async Task ReferenceHasNoPremium_BackupDoes_IsPremium()
     {
-        var stub = new Stub { [Reference] = Meta("250", "140"), [Backup] = Meta("141", "140") };
+        var stub = new Stub { [Reference] = Free("250", "140"), [Backup] = Premium("141", "140") };
         var outcome = await new SessionCheck(stub.Resolve, _withCookies).RunAsync(
             TestContext.Current.CancellationToken
         );
@@ -68,7 +69,7 @@ public sealed class SessionCheckTests
     [Fact]
     public async Task ReferenceCannotBeResolved_BackupDoes_IsPremium()
     {
-        var stub = new Stub { [Backup] = Meta("774", "251") };
+        var stub = new Stub { [Backup] = Premium("774", "251") };
         var outcome = await new SessionCheck(stub.Resolve, _withCookies).RunAsync(
             TestContext.Current.CancellationToken
         );
@@ -78,39 +79,81 @@ public sealed class SessionCheckTests
     }
 
     [Fact]
-    public async Task NeitherOffersPremiumButSomethingIsGated_IsAccountNotPremium()
+    public async Task PremiumFormatsWithoutTheBadge_AreStillPremium()
     {
-        var stub = new Stub { [Reference] = Meta("250", "140"), [Backup] = Meta("249", "140") };
-        Assert.Equal(
-            SessionOutcome.AccountNotPremium,
-            await new SessionCheck(stub.Resolve, _withCookies).RunAsync(
-                TestContext.Current.CancellationToken
-            )
-        );
+        // The formats are what Premium buys; the logo only corroborates their absence.
+        var stub = new Stub
+        {
+            [Reference] = Meta("141", "140") with { PageSession = new(true, null) },
+        };
+        Assert.Equal(SessionOutcome.Premium, await Run(stub));
     }
 
     [Fact]
-    public async Task NeitherOffersPremiumAndNothingIsGated_IsNotSignedIn()
+    public async Task SignedInWithThePlainLogoAndNoPremium_IsAccountNotPremium()
     {
-        var stub = new Stub { [Reference] = Meta("249", "140"), [Backup] = Meta("249", "140") };
-        Assert.Equal(
-            SessionOutcome.NotSignedIn,
-            await new SessionCheck(stub.Resolve, _withCookies).RunAsync(
-                TestContext.Current.CancellationToken
-            )
-        );
+        var stub = new Stub { [Reference] = Free("250", "140"), [Backup] = Free("249", "140") };
+        Assert.Equal(SessionOutcome.AccountNotPremium, await Run(stub));
+        Assert.Equal([Reference, Backup], stub.Asked);
     }
 
     [Fact]
-    public async Task OnlyTheBackupResolves_AndItHasNothingGated_IsNotSignedIn()
+    public async Task PageSaysSignedOut_IsNotSignedIn_ThoughFormat250IsOffered()
     {
-        var stub = new Stub { [Backup] = Meta("249", "140") };
-        Assert.Equal(
-            SessionOutcome.NotSignedIn,
-            await new SessionCheck(stub.Resolve, _withCookies).RunAsync(
-                TestContext.Current.CancellationToken
-            )
-        );
+        // #116: with yt-dlp 2026.12.22 a signed-out request is offered 250, which used to pass
+        // as proof of a session and turned a signed-out session into AccountNotPremium.
+        var stub = new Stub { [Reference] = SignedOut("139", "249", "250", "140", "251") };
+        Assert.Equal(SessionOutcome.NotSignedIn, await Run(stub));
+        Assert.Equal([Reference], stub.Asked);
+    }
+
+    [Fact]
+    public async Task OnlyTheBackupResolves_AndItsPageSaysSignedOut_IsNotSignedIn()
+    {
+        var stub = new Stub { [Backup] = SignedOut("249", "250", "140") };
+        Assert.Equal(SessionOutcome.NotSignedIn, await Run(stub));
+    }
+
+    [Fact]
+    public async Task PageSaysNothingAboutTheSession_IsUndetermined_NotNotPremium()
+    {
+        var stub = new Stub
+        {
+            [Reference] = Meta("249", "250", "140"),
+            [Backup] = Meta("249", "250", "140"),
+        };
+        Assert.Equal(SessionOutcome.Undetermined, await Run(stub));
+        Assert.Equal([Reference, Backup], stub.Asked);
+    }
+
+    [Fact]
+    public async Task SignedInWithAnUnknownLogoAndNoPremium_IsUndetermined()
+    {
+        var stub = new Stub
+        {
+            [Reference] = Meta("250", "140") with { PageSession = new(true, null) },
+        };
+        Assert.Equal(SessionOutcome.Undetermined, await Run(stub));
+    }
+
+    [Fact]
+    public async Task PremiumBadgeButNoPremiumFormatOnEither_IsUndetermined()
+    {
+        // A paying account whose Premium formats vanished: the format signal broke, so it must
+        // not be reported as a missing subscription.
+        var stub = new Stub
+        {
+            [Reference] = Meta("250", "140") with { PageSession = new(true, true) },
+            [Backup] = Meta("250", "140") with { PageSession = new(true, true) },
+        };
+        Assert.Equal(SessionOutcome.Undetermined, await Run(stub));
+    }
+
+    [Fact]
+    public async Task SignedOutPageWithPremiumFormats_IsUndetermined()
+    {
+        var stub = new Stub { [Reference] = SignedOut("141", "140") };
+        Assert.Equal(SessionOutcome.Undetermined, await Run(stub));
     }
 
     [Fact]
@@ -118,14 +161,12 @@ public sealed class SessionCheckTests
     {
         var stub = new Stub
         {
-            [Reference] = Meta("249", "140") with { CookieWarnings = ["could not read cookies"] },
+            [Reference] = SignedOut("249", "140") with
+            {
+                CookieWarnings = ["could not read cookies"],
+            },
         };
-        Assert.Equal(
-            SessionOutcome.CookiesUnreadable,
-            await new SessionCheck(stub.Resolve, _withCookies).RunAsync(
-                TestContext.Current.CancellationToken
-            )
-        );
+        Assert.Equal(SessionOutcome.CookiesUnreadable, await Run(stub));
         Assert.Equal([Reference], stub.Asked);
     }
 
@@ -162,7 +203,7 @@ public sealed class SessionCheckTests
             (_, s, _) =>
             {
                 seen = s;
-                return Task.FromResult(Meta("141"));
+                return Task.FromResult(Premium("141"));
             },
             new AppSettings { YtdlpCookiesFromBrowser = "firefox", PreferEnglishNames = true }
         );
@@ -177,7 +218,7 @@ public sealed class SessionCheckTests
     [Fact]
     public async Task RunTwice_ResolvesOnce()
     {
-        var stub = new Stub { [Reference] = Meta("141") };
+        var stub = new Stub { [Reference] = Premium("141") };
         var check = new SessionCheck(stub.Resolve, _withCookies);
 
         await check.RunAsync(TestContext.Current.CancellationToken);
@@ -189,7 +230,7 @@ public sealed class SessionCheckTests
     [Fact]
     public async Task ResolveThatAlreadyFoundUnreadableCookies_AnswersWithoutResolving()
     {
-        var stub = new Stub { [Reference] = Meta("141") };
+        var stub = new Stub { [Reference] = Premium("141") };
         var unreadable = Meta("140") with { CookieWarnings = ["could not read cookies"] };
 
         var outcome = await new SessionCheck(stub.Resolve, _withCookies).RunAsync(
@@ -215,7 +256,12 @@ public sealed class SessionCheckTests
         SessionOutcome.Premium,
         PremiumStatus.NoPremiumLadder
     )]
-    [InlineData(PremiumStatus.NotSignedIn, SessionOutcome.Premium, PremiumStatus.NotSignedIn)]
+    // The session is Premium, so a music track's unconfirmed shortfall is the track's own (#116).
+    [InlineData(
+        PremiumStatus.Unconfirmed,
+        SessionOutcome.Premium,
+        PremiumStatus.SourceHasNoPremiumAudio
+    )]
     // A bad session is reported whatever the metadata suggested: an upload without artist
     // metadata was blamed on the upload.
     [InlineData(
@@ -256,6 +302,18 @@ public sealed class SessionCheckTests
         PremiumStatus.Unconfirmed
     )]
     [InlineData(PremiumStatus.NoPremiumLadder, SessionOutcome.Unknown, PremiumStatus.Unconfirmed)]
+    [InlineData(PremiumStatus.Unconfirmed, SessionOutcome.Unknown, PremiumStatus.Unconfirmed)]
+    // The check could not tell the session state: said loudly, whatever the metadata suggested.
+    [InlineData(
+        PremiumStatus.NoPremiumLadder,
+        SessionOutcome.Undetermined,
+        PremiumStatus.SessionUndetermined
+    )]
+    [InlineData(
+        PremiumStatus.Unconfirmed,
+        SessionOutcome.Undetermined,
+        PremiumStatus.SessionUndetermined
+    )]
     public void Reconcile_FoldsTheCheckIntoTheStatus(
         PremiumStatus fromMetadata,
         SessionOutcome check,
@@ -291,9 +349,9 @@ public sealed class SessionCheckTests
     [Fact]
     public async Task Assess_VideoUploadWithABadSession_IsReportedAsASessionProblem()
     {
-        // An upload without artist metadata, no gated formats: NoPremiumLadder on its own, but the
-        // reference tracks say the session is signed out.
-        var stub = new Stub { [Reference] = Meta("249", "140") };
+        // An upload without artist metadata: NoPremiumLadder on its own, but the reference track's
+        // page says the session is signed out.
+        var stub = new Stub { [Reference] = SignedOut("249", "250", "140") };
         var session = new SessionCheck(stub.Resolve, _withCookies);
 
         var (status, check) = await DownloadCommand.AssessAsync(
@@ -358,7 +416,7 @@ public sealed class SessionCheckTests
     [Fact]
     public async Task Assess_ManyShortfalls_RunTheCheckOnce()
     {
-        var stub = new Stub { [Reference] = Meta("141") };
+        var stub = new Stub { [Reference] = Premium("141") };
         var session = new SessionCheck(stub.Resolve, _withCookies);
 
         for (var i = 0; i < 3; i++)
@@ -443,6 +501,30 @@ public sealed class SessionCheckTests
                 : throw new InvalidOperationException("Video unavailable");
         }
     }
+
+    private static Task<SessionOutcome> Run(Stub stub) =>
+        new SessionCheck(stub.Resolve, _withCookies).RunAsync(
+            TestContext.Current.CancellationToken
+        );
+
+    // A reference resolve as the session probe returns it, with what the watch page said.
+    private static YtDlpMetadata SignedOut(params string[] formatIds) =>
+        Meta(formatIds) with
+        {
+            PageSession = new(false, false),
+        };
+
+    private static YtDlpMetadata Free(params string[] formatIds) =>
+        Meta(formatIds) with
+        {
+            PageSession = new(true, false),
+        };
+
+    private static YtDlpMetadata Premium(params string[] formatIds) =>
+        Meta(formatIds) with
+        {
+            PageSession = new(true, true),
+        };
 
     private static YtDlpMetadata Meta(params string[] formatIds) =>
         new(

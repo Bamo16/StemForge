@@ -65,9 +65,11 @@ The container and codec StemForge encodes an acquired or separated file into (`f
 ### Auth-gated format
 A [[Source format]] YouTube withholds from an unauthenticated request, identified by its itag against a known set. An authentication signal, not a quality one: the gated set includes formats *worse* than what the same source gives away freely. Like a [[Model profile]], this is **advisory, never authoritative** (see ADR 0010): the set is empirically derived and will drift as YouTube changes its formats.
 
-Gating has two tiers, and the difference is what makes an unmet expectation diagnosable:
-- **Session-gated** — shown to any signed-in account, paying or not. Presence proves a live session and nothing more.
-- **Premium-gated** — withheld even from a signed-in account without a subscription. Presence proves a Premium entitlement.
+Gating had two tiers until yt-dlp 2026.12.22:
+- **Session-gated** (format 250) — shown to any signed-in account, paying or not. It used to prove a live session; since 2026-12-23 a request with no cookies is offered it too, so it is no longer gated and proves nothing (#116).
+- **Premium-gated** (141, 774) — withheld even from a signed-in account without a subscription. Presence proves a Premium entitlement.
+
+Whether a session is signed in is read from YouTube's own watch page, not from formats (ADR 0013, amended 2026-12-23).
 
 ### Premium format
 An [[Auth-gated format]] whose bitrate also exceeds the best ungated format the same source offers, i.e. audio the user could not have obtained without authenticating. Determined per source rather than from a fixed list, since the ungated candidates in a resolve are exactly the baseline an unauthenticated request would have received. Gating alone is not enough to be premium.
@@ -85,13 +87,15 @@ Google's term for the auto-generated YouTube video of a sound recording delivere
 A user's declared expectation that acquisitions should yield a [[Premium format]], inferred from their having configured a cookie source rather than from a separate setting. A user with no cookie source configured holds no premium expectation, and premium-ness is not surfaced to them.
 
 ### Premium shortfall
-A [[Resolve]] in which a [[Premium expectation]] holds but no [[Premium format]] was selected. An umbrella for five outcomes, distinguished by whether a [[Premium format]] was on offer at all, whether the source is a [[Music track entity]], and which tier of [[Auth-gated format]] survived, because each calls for a different response:
+A [[Resolve]] in which a [[Premium expectation]] holds but no [[Premium format]] was selected. An umbrella for the outcomes below, distinguished by whether a [[Premium format]] was on offer at all, whether the source is a [[Music track entity]], and what the session check found, because each calls for a different response:
 
 - **Premium not selected** — a premium format was on offer and a different one was taken, via the format picker or `--format-id`. The only outcome where nothing is wrong: the ladder is present and reachable, and the choice was the user's. Distinguished first, because every outcome below explains an *absent* ladder and would be false here.
-- **Not signed in** — a music track with no gated format at all. A signed-in free account would still have been shown the session-gated rungs, so their total absence means the browser session is no longer authenticated. This is the outcome the whole signal exists to catch, and the only one that points at the session.
-- **Account not Premium** — a music track with session-gated formats but no Premium-gated ones. The ladder exists; this account cannot reach it. Most often cookies read from a browser profile signed into a different account than intended.
-- **Source has no Premium audio** — not a music track, signed in, and nothing on offer beats the source's own free formats. A property of the source.
-- **No Premium ladder** — not a music track and nothing gated at all, so none was ever provisioned. The ordinary outcome for a video upload, and not a fault.
+- **Unconfirmed** — no Premium format, and the session not yet confirmed. What a music track gets from its own formats, which cannot tell a signed-out session from a free account; the session check replaces it.
+- **Not signed in** — the session check found that YouTube's page says the session is not signed in. The outcome the whole signal exists to catch.
+- **Account not Premium** — the session check found the session signed in, without the Premium logo or any Premium format. Most often cookies read from a browser profile signed into a different account than intended.
+- **Session undetermined** — the session check could not tell: YouTube's page did not say, or contradicted the formats. YouTube has changed what the check reads; said loudly rather than guessed.
+- **Source has no Premium audio** — the session is Premium, yet this source offered no Premium format. A property of the source.
+- **No Premium ladder** — not a music track and no Premium format, so none was expected. The ordinary outcome for a video upload, and not a fault.
 
 None of these asserts a cause it cannot observe. A dead session is silent: it yields a normal, successful resolve with fewer formats and no error.
 

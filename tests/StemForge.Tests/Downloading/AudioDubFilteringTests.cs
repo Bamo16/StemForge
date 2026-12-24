@@ -97,8 +97,7 @@ public sealed class AudioDubFilteringTests
         Assert.Equal(expected, AudioFormatInfo.BareItag(formatId));
 
     [Theory]
-    [InlineData("250-drc")]
-    [InlineData("250-9")]
+    [InlineData("774-9")]
     [InlineData("141-drc")]
     public void IsAuthGated_SuffixedId_StillRecognised(string formatId)
     {

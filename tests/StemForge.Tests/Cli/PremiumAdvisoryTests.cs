@@ -7,6 +7,7 @@ public sealed class PremiumAdvisoryTests
     [Theory]
     [InlineData(PremiumStatus.NotSignedIn)]
     [InlineData(PremiumStatus.AccountNotPremium)]
+    [InlineData(PremiumStatus.SessionUndetermined)]
     public void For_OutcomeTheUserCanFixBySigningIn_IsAWarningCarryingTheAdvisory(
         PremiumStatus status
     ) =>

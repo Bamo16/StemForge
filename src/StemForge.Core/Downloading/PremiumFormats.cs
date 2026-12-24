@@ -4,14 +4,12 @@ namespace StemForge.Core.Downloading;
 /// Decides which candidate formats count as premium, in the sense the product cares about:
 /// <b>a higher bitrate than the source offers without authentication</b>.
 ///
-/// Gating alone is not enough, because gating comes in two tiers. Format 250 (opus, around
-/// 65 kbps) is merely <i>session</i>-gated: any signed-in account is shown it, paying or not, and
-/// it loses to the freely-available format 140 at 130 kbps. Calling it premium would tell a user
-/// they received something better than they did. Only 141 and 774 are withheld from a signed-in
-/// free account, and they are also the only gated formats that ever clear the bar below, so the
-/// bitrate test and the entitlement tier agree without this needing to know about tiers at all.
-/// Measured across a 552-video corpus: 250 was gated on 486 sources and beat the ungated baseline
-/// on none of them.
+/// Gating alone was not enough while gating came in two tiers. Format 250 (opus, around 65 kbps)
+/// was <i>session</i>-gated, shown to any signed-in account, and lost to the freely-available
+/// format 140 at 130 kbps (gated on 486 of a 552-video corpus, better than the free formats on
+/// none). Since yt-dlp 2026.12.22 it is offered with no session at all (#116), so only 141 and
+/// 774, withheld even from a signed-in free account, are gated. The bitrate bar stays: it is what
+/// keeps a lesser gated format YouTube might add from being called Premium.
 ///
 /// The comparison is made within a single candidate list rather than against a hardcoded table,
 /// since the ungated candidates are offered regardless of authentication and so stand in for what
@@ -32,20 +30,6 @@ public static class PremiumFormats
     ) =>
         AudioFormatInfo.IsAuthGated(format.FormatId, extractor)
         && format.AudioBitrate > BestUngatedBitrate(all, extractor);
-
-    /// <summary>
-    /// True when any candidate is authentication-gated, whatever its bitrate and whichever tier.
-    /// This is the session canary: YouTube withholds these from an anonymous request, so their
-    /// presence proves the cookies still carry a live session even when none of them is an
-    /// improvement worth having.
-    ///
-    /// Deliberately tier-blind, which is what makes it useful. Since the session-gated rungs are
-    /// shown to a free account while the Premium ones are not, "gated formats present but none of
-    /// them premium" is a signed-in non-subscriber, whereas "nothing gated at all" is a session
-    /// that is no longer signed in. Distinguishing those is the whole point of the advisory.
-    /// </summary>
-    public static bool AnyAuthGated(IReadOnlyList<YtDlpFormat> all, string? extractor) =>
-        all.Any(f => AudioFormatInfo.IsAuthGated(f.FormatId, extractor));
 
     /// <summary>
     /// Highest bitrate among candidates that are not authentication-gated, i.e. the bar a gated

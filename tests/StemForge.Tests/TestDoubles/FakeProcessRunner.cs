@@ -21,6 +21,25 @@ public sealed class FakeProcessRunner : IProcessRunner
     public void Setup(string fileName, string stdout, int exitCode = 0) =>
         _responses[fileName] = new FakeResult(exitCode, stdout);
 
+    /// <summary>The working directory of each <see cref="RunStreamingStderrInAsync"/> call.</summary>
+    public List<string> WorkingDirectories { get; } = [];
+
+    /// <summary>Runs in the working directory before the call returns, as a process writing files there would.</summary>
+    public Action<string>? InWorkingDirectory { get; set; }
+
+    public Task<ProcessRunner.Result> RunStreamingStderrInAsync(
+        string workingDirectory,
+        string fileName,
+        IEnumerable<string> args,
+        IProgress<string>? stderrProgress = null,
+        CancellationToken ct = default
+    )
+    {
+        WorkingDirectories.Add(workingDirectory);
+        InWorkingDirectory?.Invoke(workingDirectory);
+        return RunStreamingStderrAsync(fileName, args, stderrProgress, ct: ct);
+    }
+
     public Task<ProcessRunner.Result> RunAsync(
         string fileName,
         IEnumerable<string> args,

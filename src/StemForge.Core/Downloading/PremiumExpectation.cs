@@ -29,30 +29,23 @@ public enum PremiumStatus
     PremiumNotSelected,
 
     /// <summary>
-    /// A music track, signed in, but no Premium format on offer. Music track entities are
-    /// reliably provisioned (326/326 in the corpus), and a signed-in <em>free</em> account is
-    /// shown the session-gated formats while being withheld the Premium ones, so this is what a
-    /// non-Premium account looks like. The most likely cause is cookies read from a browser
-    /// profile signed into a different account than intended.
+    /// The session check found the session signed in to an account without Premium. The most
+    /// likely cause is cookies read from a browser profile signed into a different account than
+    /// intended. Only the session check gives it (#116).
     /// </summary>
     AccountNotPremium,
 
-    /// <summary>
-    /// A music track with no authentication evidence at all, not even the session-gated formats a
-    /// free account would see. That is the logged-out format set, so the session is not
-    /// authenticated.
-    /// </summary>
+    /// <summary>The session check found the session not signed in. Only the session check gives it.</summary>
     NotSignedIn,
 
     /// <summary>
-    /// Not a music track, but signed in, and the source offers nothing better than its own free
-    /// formats. Gated does not mean good: format 250 is session-gated at around 65 kbps and loses
-    /// to the freely-available 140 at 130 kbps. A property of the source, not of the session.
+    /// The session check found a Premium session, yet this source offered no Premium format. A
+    /// property of the source, not of the session.
     /// </summary>
     SourceHasNoPremiumAudio,
 
     /// <summary>
-    /// Not a music track and nothing gated at all, so there was no premium ladder to expect. The
+    /// Not a music track and no Premium format, so there was no premium ladder to expect. The
     /// ordinary outcome for a video upload (29% of non-music sources in the corpus, with working
     /// cookies). Not a session problem, and the useful thing to say is that a song version may
     /// exist.
@@ -68,12 +61,20 @@ public enum PremiumStatus
     CookiesUnreadable,
 
     /// <summary>
-    /// No Premium format was offered, and the session check could not resolve either reference
-    /// track (network, region, taken down), so the session is neither confirmed nor blamed. Only
-    /// reported when the input's own metadata said nothing more definite than a property of the
-    /// upload (<see cref="SourceHasNoPremiumAudio"/>, <see cref="NoPremiumLadder"/>).
+    /// No Premium format was offered and the session has not been confirmed, so the session is
+    /// neither confirmed nor blamed. What a music track without Premium formats gets from its own
+    /// metadata, which cannot tell a signed-out session from a free account (#116); the session
+    /// check replaces it with its verdict. It stays when that check could not resolve either
+    /// reference track (network, region, taken down).
     /// </summary>
     Unconfirmed,
+
+    /// <summary>
+    /// The session check resolved a reference track but could not tell the session state
+    /// (<see cref="SessionOutcome.Undetermined"/>): YouTube changed what the check reads. Said as
+    /// loudly as a session problem, because guessing is how #116 happened.
+    /// </summary>
+    SessionUndetermined,
 }
 
 /// <summary>
@@ -84,18 +85,12 @@ public enum PremiumStatus
 /// YouTube Premium audio, so filling it in is the declaration. A user who never configured
 /// cookies holds no expectation and is told nothing about premium formats.
 ///
-/// Two independent facts make the outcome diagnosable, both measured on a 552-video corpus
-/// resolved three times over (logged out, signed-in free, signed-in Premium):
-///
-/// <list type="bullet">
-/// <item>Provisioning attaches to the [[Music track entity]], not the video. All 326 music-typed
-/// sources carried the full ladder; 29% of non-music sources carried none at all despite working
-/// cookies. So "nothing gated" only means something is wrong when the source is a music track.</item>
-/// <item>Gating comes in two tiers. 141 and 774 are withheld from a signed-in free account
-/// (0/552), while 250 and the suffixed variants are shown to it. So the presence of any gated
-/// format proves a session, and the absence of specifically the Premium ones distinguishes a
-/// free account from a dead session.</item>
-/// </list>
+/// Provisioning attaches to the [[Music track entity]], not the video: in a 552-video corpus all
+/// 326 music-typed sources carried the full ladder, while 29% of non-music sources carried none
+/// despite working cookies. So a missing ladder only points at the session on a music track.
+/// Which session fault it is cannot be read off the formats any more: format 250 once proved a
+/// session, and since yt-dlp 2026.12.22 a signed-out request is offered it too (#116). The
+/// session check (<see cref="SessionCheck"/>) answers that, and <see cref="Reconcile"/> folds it in.
 ///
 /// See ADR 0013.
 /// </summary>
@@ -106,9 +101,9 @@ public static class PremiumExpectation
         !string.IsNullOrWhiteSpace(settings.YtdlpCookiesFromBrowser);
 
     /// <summary>
-    /// Compares a resolved source against the expectation. Reads as a decision table: the two
-    /// music-track arms are the ones a user can act on, and the two below them are properties of
-    /// the source that only merit a note.
+    /// Compares a resolved source against the expectation, from the resolve alone. The session
+    /// outcomes are not reached here: a music track without Premium is <see cref="PremiumStatus.Unconfirmed"/>
+    /// until the session check says why.
     ///
     /// <paramref name="selectedFormatId"/> overrides which format the verdict is about. It exists
     /// because the format actually being fetched is not always the one resolution picked: the GUI
@@ -143,17 +138,11 @@ public static class PremiumExpectation
             { OffersPremiumFormat: true } => PremiumStatus.PremiumNotSelected,
 
             // A music track was always provisioned a ladder, so its absence is about the request
-            // rather than the source. Which gated formats survived says which: a signed-in free
-            // account still sees the session-gated rungs, a logged-out one sees none.
-            { IsMusicTrackEntity: true, HasAuthenticatedSessionEvidence: true } =>
-                PremiumStatus.AccountNotPremium,
-
-            { IsMusicTrackEntity: true } => PremiumStatus.NotSignedIn,
+            // rather than the source. Whether signed out or a free account, the formats cannot say.
+            { IsMusicTrackEntity: true } => PremiumStatus.Unconfirmed,
 
             // Not a music track, so nothing was promised. Report what the source is like and stay
             // well away from implicating the user's cookies.
-            { HasAuthenticatedSessionEvidence: true } => PremiumStatus.SourceHasNoPremiumAudio,
-
             _ => PremiumStatus.NoPremiumLadder,
         };
 
@@ -175,6 +164,7 @@ public static class PremiumExpectation
             PremiumStatus.NoPremiumLadder => NoPremiumLadderMessage,
             PremiumStatus.CookiesUnreadable => CookiesUnreadableMessage,
             PremiumStatus.Unconfirmed => UnconfirmedMessage,
+            PremiumStatus.SessionUndetermined => SessionUndeterminedMessage,
             _ => null,
         };
 
@@ -184,11 +174,13 @@ public static class PremiumExpectation
     ///
     /// A verdict about the session overrides whatever the metadata suggested, because without
     /// <c>artist</c> metadata a bad session was blamed on the upload (94 of the 226 corpus videos
-    /// without it did have Premium formats). <see cref="SessionOutcome.Premium"/> leaves the
-    /// metadata's status alone: the session is fine, so this track was missed on its own account.
-    /// When the check could not resolve either reference track, the metadata's session verdicts
-    /// stand and an upload verdict becomes <see cref="PremiumStatus.Unconfirmed"/>, since it may
-    /// have been the session after all.
+    /// without it did have Premium formats). <see cref="SessionOutcome.Premium"/> means this track
+    /// was missed on its own account: a music track's <see cref="PremiumStatus.Unconfirmed"/>
+    /// becomes <see cref="PremiumStatus.SourceHasNoPremiumAudio"/>, and an upload's status stands.
+    /// <see cref="SessionOutcome.Undetermined"/> is reported as itself, never as a guess. When the
+    /// check could not resolve either reference track, an unreadable cookie source stands and
+    /// anything else becomes <see cref="PremiumStatus.Unconfirmed"/>, since it may have been the
+    /// session after all.
     /// </summary>
     public static PremiumStatus Reconcile(PremiumStatus fromMetadata, SessionOutcome? check) =>
         check switch
@@ -196,6 +188,9 @@ public static class PremiumExpectation
             SessionOutcome.AccountNotPremium => PremiumStatus.AccountNotPremium,
             SessionOutcome.NotSignedIn => PremiumStatus.NotSignedIn,
             SessionOutcome.CookiesUnreadable => PremiumStatus.CookiesUnreadable,
+            SessionOutcome.Undetermined => PremiumStatus.SessionUndetermined,
+            SessionOutcome.Premium when fromMetadata is PremiumStatus.Unconfirmed =>
+                PremiumStatus.SourceHasNoPremiumAudio,
             SessionOutcome.Unknown => fromMetadata
                 is PremiumStatus.AccountNotPremium
                     or PremiumStatus.NotSignedIn
@@ -218,13 +213,19 @@ public static class PremiumExpectation
         + "audio is unavailable. Nothing is known about the account; fix the cookie source first.";
 
     /// <summary>
-    /// Advisory when no Premium format was offered and the session could not be tested, because
-    /// neither reference track resolved. Does not blame the upload, which is the point.
+    /// Advisory when no Premium format was offered and the session has not been confirmed: in the
+    /// GUI, which does not run the session check, and in the CLI when neither reference track
+    /// resolved. Blames neither the upload nor the session, which is the point.
     /// </summary>
     public const string UnconfirmedMessage =
-        "No Premium format was offered, and the session could not be tested because the reference "
-        + "tracks did not resolve (network or region?). It is not known whether the upload or the "
-        + "session is the cause.";
+        "No Premium format was offered, and the session was not confirmed, so it is not known "
+        + "whether the upload or the session is the cause. stemforge-cli session tests it.";
+
+    /// <summary>Advisory when the session check could not tell the session state (#116).</summary>
+    public const string SessionUndeterminedMessage =
+        "No Premium format was offered, and the session state can't be told: YouTube's page no "
+        + "longer says clearly whether the session is signed in. StemForge needs an update; until "
+        + "then, check the browser session by hand.";
 
     /// <summary>
     /// Advisory when a premium format was on offer but a different one is being fetched. States the
@@ -234,23 +235,20 @@ public static class PremiumExpectation
     public const string PremiumNotSelectedMessage =
         "A Premium format is available for this source, but a different one was selected.";
 
-    /// <summary>
-    /// Advisory when a music track offered no gated format at all. This is the only case that
-    /// points at the session, and it is the one the whole signal exists to catch.
-    /// </summary>
+    /// <summary>Advisory when the session check found the session signed out.</summary>
     public const string NotSignedInMessage =
-        "No Premium format was offered for this track, and neither were the formats a signed-in "
-        + "account normally sees. Your browser session is probably no longer signed in to YouTube.";
+        "No Premium format was offered for this track, and YouTube says the browser session is "
+        + "not signed in. Sign in to YouTube again in that browser.";
 
     /// <summary>
-    /// Advisory when a music track yielded session-gated formats but no Premium ones. Names the
+    /// Advisory when the session check found a signed-in account without Premium. Names the
     /// browser profile explicitly, because cookies read from a bare browser name follow whichever
     /// profile was used most recently, which is the likely way to end up on the wrong account.
     /// </summary>
     public const string AccountNotPremiumMessage =
-        "This track has Premium audio, but it was not offered. The browser session is signed in, "
-        + "so the account it belongs to does not have YouTube Premium. If you have more than one "
-        + "browser profile, check which one the cookies are being read from.";
+        "No Premium format was offered. The browser session is signed in, but the account it "
+        + "belongs to does not have YouTube Premium. If you have more than one browser profile, "
+        + "check which one the cookies are being read from.";
 
     /// <summary>
     /// Advisory when nothing was gated and the source is not a music track entity. Says nothing
@@ -261,8 +259,8 @@ public static class PremiumExpectation
         + "offered. If a song version of this track exists, it may offer a higher bitrate.";
 
     /// <summary>
-    /// Advisory when the session is provably fine but a non-music source has nothing better than
-    /// its freely-available formats. Deliberately says nothing about cookies.
+    /// Advisory when the session is provably fine but the source has nothing better than its
+    /// freely-available formats. Deliberately says nothing about cookies.
     /// </summary>
     public const string NoPremiumAudioMessage =
         "This source offers no audio better than its freely-available formats. Your YouTube "
