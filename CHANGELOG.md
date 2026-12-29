@@ -4,6 +4,8 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-28
+
 ### Added
 
 - **`cover`** (#117, a command that returns a video's cover picture): `stemforge-cli cover <video id or link> <path> [--json]` writes the picture `download` would embed (the square YouTube Music art where there is one, else the video thumbnail) without downloading audio, and reports its path, size and `source` (`music` or `video`). A failure says whether the video has no picture (`NoPicture`) or it could not be got (`Failed`).
@@ -234,6 +236,7 @@ Bug-fix release. No new features.
 
 Initial release.
 
+[0.8.0]: https://github.com/Bamo16/StemForge/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Bamo16/StemForge/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Bamo16/StemForge/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Bamo16/StemForge/compare/v0.5.0...v0.5.1
