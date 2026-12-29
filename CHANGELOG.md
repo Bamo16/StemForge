@@ -17,6 +17,8 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 - **A signed-out session is reported as `NotSignedIn`, not `AccountNotPremium`** (#116, a signed-out session is reported as not Premium): with yt-dlp 2026.12.22 a request with no cookies is offered format 250, which was the sign of a signed-in session. The session check now reads YouTube's own watch page (`LOGGED_IN`, and the Premium logo) and reports the new `Undetermined` (`SessionUndetermined` on a download row) when it can't tell, rather than guessing. Before the check, a music track without Premium formats is `Unconfirmed`, and the GUI shows it as "No Premium offered". ADR 0013 is amended.
 - **A video that needs a sign-in no longer blames the cookies** (#76, distinguish why a URL failed to resolve): yt-dlp's sign-in error names `--cookies`, so with a cookie source set it was reported as unreadable cookies and resolved a second time.
 - **`download --list-formats` says why a URL failed** (#76): without `--json` it printed only yt-dlp's own error.
+- **A cover that fails to download is tried again**: up to three times when the connection drops or the server is busy, and the log says so when a file ends up with no cover. Before, one failed request left the file without one, silently.
+- **An impossible release year is left out** (#114): a year before 1890, or past next year, is no longer written to the YEAR tag.
 
 ### Changed
 
@@ -40,7 +42,7 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 
 ### Fixed
 
-- **Album and release year missing from downloads** (#114): a download now carries the ALBUM and YEAR yt-dlp reports. The year is `release_year`, else the year of `release_date`. A year no release can have (before 1890, or past next year) is left out.
+- **Album and release year missing from downloads** (#114): a download now carries the ALBUM and YEAR yt-dlp reports. The year is `release_year`, else the year of `release_date`.
 
 - **Settings said "all systems go" before any check had run**: an empty tool snapshot no longer reads as every tool found.
 
