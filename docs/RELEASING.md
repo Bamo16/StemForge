@@ -21,26 +21,26 @@ Because of that second one, the bump must happen **before** publishing. Publish 
 
 ## Branching
 
-Work lands on a per-release `integration/vX.Y.Z` branch. Feature branches merge into it directly. The only pull request is `integration/vX.Y.Z` into `main`, at release time. CI runs on every push to the integration branch and again on that PR.
+Small, finished changes go straight to `main`, each with its tests, and CI runs on every push. `main` is kept releasable: a red run is fixed before anything else lands, and a release is cut from a commit on `main` whose CI run passed.
 
-Issues are closed at the integration-to-main merge as one event, not when their code lands, so an issue staying open while its code is on the integration branch is correct.
+Use a branch and a pull request when a change should not reach `main` in pieces: a large or risky one, one that leaves `main` broken part-way, or one from another contributor. CI runs on the pull request, and a red or pending check is not merged. For a set of such changes that ship together, use an `integration/vX.Y.Z` branch, which CI also runs on. Versions 0.3.0 to 0.6.0 were built that way; since 0.7.0 releases are cut from `main` directly.
+
+An issue is closed when its work is on `main` and its checks have passed. It does not wait for the release.
 
 ## Steps
 
 1. **Bump `<Version>`** in `Directory.Build.props`.
-2. **Write the CHANGELOG entry.** `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): an `## [X.Y.Z] - YYYY-MM-DD` heading, `### Added` / `### Changed` / `### Fixed` sections, and a compare link at the bottom of the file. Describe what a user can see or do differently; leave out internal reorganisation and groundwork that no UI or flag reaches yet. This step is easy to skip and awkward to backfill: v0.2.1 and v0.2.1.1 were both tagged and released with no entry, and were reconstructed from their release notes months later.
+2. **Write the CHANGELOG entry.** `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): an `## [X.Y.Z] - YYYY-MM-DD` heading, `### Added` / `### Changed` / `### Fixed` sections, and a compare link at the bottom of the file. Describe what a user can see or do differently; leave out internal reorganisation and groundwork that no UI or flag reaches yet. This step is easy to skip and awkward to backfill: v0.2.1 and v0.2.1.1 were both tagged and released with no entry, and were reconstructed from their release notes months later. Check the entry against `git log vPREVIOUS..HEAD`: a fix that touched no flag or page is the one that gets left out.
 3. **Format and test.** `dotnet csharpier format .` then `dotnet test StemForge.slnx`. The formatter is enforced; run it before committing.
-4. **Commit and push** the branch.
-5. **Open the PR** from `integration/vX.Y.Z` into `main`.
-6. **Wait for CI to pass on that PR.** See below. Do not merge on a red or pending check.
-7. **Merge the PR.**
-8. **Publish and package.** Run the VS Code task **`package: win-x64`**. It chains `publish: win-x64 CLI`, which in turn chains `publish: win-x64 GUI`, so one task rebuilds both executables and then stages `publish/win-x64/` under `StemForge/` and writes `publish/StemForge-vX.Y.Z-win-x64.zip`.
+4. **Commit and push** to `main` as `Release X.Y.Z`. Work on an integration branch is merged through its pull request first.
+5. **Wait for CI to pass on that commit.** See below. Do not tag on a red or pending check.
+6. **Publish and package.** Run the VS Code task **`package: win-x64`**. It chains `publish: win-x64 CLI`, which in turn chains `publish: win-x64 GUI`, so one task rebuilds both executables and then stages `publish/win-x64/` under `StemForge/` and writes `publish/StemForge-vX.Y.Z-win-x64.zip`.
 
    If you run the steps by hand instead, **publish both executables before packaging.** They write into the same `publish/win-x64/` folder and the script zips whatever is there, so publishing one and not the other silently ships a stale copy of the other. That folder also persists between releases, so a skipped publish leaves a genuinely old binary in place rather than an obviously missing one.
-9. **Verify the artifact** before tagging: both `publish/win-x64/StemForge.exe` and `publish/win-x64/stemforge-cli.exe` should report the new version, and the zip name should match.
-10. **Tag and push:** `git tag -a vX.Y.Z -m "StemForge vX.Y.Z" && git push origin vX.Y.Z`. Tags live on `main`, on the merge commit.
-11. **Create the GitHub Release** from the tag with `gh release create`, attach the zip, and write the notes.
-12. **Close the release's issues.** Ones referenced by a `Closes:` line in the PR body close themselves on merge; close the rest by hand.
+7. **Verify the artifact** before tagging: both `publish/win-x64/StemForge.exe` and `publish/win-x64/stemforge-cli.exe` should report the new version and the commit from step 5, and the zip name should match. Open the GUI once: CI never does.
+8. **Tag and push:** `git tag -a vX.Y.Z -m "StemForge vX.Y.Z" && git push origin vX.Y.Z`. Tags live on `main`, on the commit that was built.
+9. **Create the GitHub Release** from the tag with `gh release create`, attach the zip, with the CHANGELOG section as the notes.
+10. **Install it** (optional): the VS Code task **`install: win-x64`** copies the build to `STEMFORGE_INSTALL_DIR`.
 
 There is no release automation. `.github/workflows/ci.yml` is CI only, and every step above is manual.
 
@@ -52,7 +52,7 @@ One workflow, `.github/workflows/ci.yml`, with two jobs: **Linux smoke test (lin
 
 On pushes and pull requests to `main` and `integration/**`, weekly (Monday 06:00 UTC), and on demand from the Actions tab. The weekly run is there for the YouTube step: YouTube changes without StemForge changing, and that run is how a break shows up before users hit it.
 
-The check to wait for at step 6 is the run on the release PR. v0.3.0 was merged and tagged with a failing build because that check was ignored.
+The check to wait for at step 5 is the run on the release commit. v0.3.0 was merged and tagged with a failing build because that check was ignored.
 
 ### What it covers
 
