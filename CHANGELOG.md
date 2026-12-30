@@ -4,6 +4,10 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **A batch with one model no longer fails after its first file**: audio-separator 0.49 keeps a loaded model for the next file, and it kept writing to the first file's folder, so every later file failed with "could not write the ... stem". Each file now gets its own folder, format and stem choice.
+
 ## [0.8.0] - 2026-12-28
 
 ### Added

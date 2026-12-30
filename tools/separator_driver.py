@@ -854,6 +854,10 @@ class Driver:
             # _separate_ensemble; with a single model it just loads it.
             if len(models) == 1:
                 sep.load_model(model_filename=models[0])
+                # The library reuses an instance that already holds this model,
+                # with the previous job's settings, and would write there.
+                for name in ("output_dir", "output_format", "output_single_stem"):
+                    setattr(sep.model_instance, name, getattr(sep, name))
             else:
                 sep.load_model(model_filename=list(models))  # type:ignore
 
