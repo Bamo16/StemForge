@@ -4,6 +4,8 @@ All notable changes to StemForge are documented here. The format is based on [Ke
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-29
+
 ### Fixed
 
 - **A batch with one model no longer fails after its first file**: audio-separator 0.49 keeps a loaded model for the next file, and it kept writing to the first file's folder, so every later file failed with "could not write the ... stem". Each file now gets its own folder, format and stem choice.
@@ -242,6 +244,7 @@ Bug-fix release. No new features.
 
 Initial release.
 
+[0.8.1]: https://github.com/Bamo16/StemForge/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Bamo16/StemForge/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Bamo16/StemForge/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Bamo16/StemForge/compare/v0.5.1...v0.6.0
